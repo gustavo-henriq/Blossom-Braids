@@ -12,13 +12,12 @@
   top: 50%;
   width: max(100%, 280px * 1200 / 675);
   aspect-ratio: 1200 / 675;
-  /* levemente para a direita, para as mulheres na pedra da esquerda não ficarem cortadas */
-  transform: translate(calc(-50% + 16px), -50%);
+  transform: translate(-50%, -50%);
 }
 
 .quadro img,
 .animacao,
-.banhistas {
+.trancas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -122,8 +121,35 @@
   }
 }
 
+/* Tranças ao vento: giram de leve a partir da nuca (rajada levanta, calmaria assenta). */
+.tranca {
+  transform-box: view-box;
+  transform-origin: var(--pivo);
+  animation: vento var(--duracao) ease-in-out var(--atraso) infinite;
+}
+
+@keyframes vento {
+  0%,
+  100% {
+    transform: rotate(0deg) scaleX(1);
+  }
+  35% {
+    transform: rotate(-4.5deg) scaleX(1.035);
+  }
+  60% {
+    transform: rotate(-2deg) scaleX(1.015);
+  }
+  80% {
+    transform: rotate(1.2deg) scaleX(0.99);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animacao {
     display: none;
+  }
+
+  .tranca {
+    animation: none;
   }
 }

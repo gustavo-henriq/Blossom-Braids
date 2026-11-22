@@ -1,13 +1,14 @@
 import type { CSSProperties } from 'react'
 import cachoeira from '../../assets/cachoeira-guache.webp'
 import { criarAleatorio } from '../../lib/aleatorio'
-import { Banhistas } from './Banhistas'
+import { Trancas } from './CachoeiraTrancas'
 import s from './Cachoeira.module.css'
 
 // Coordenadas no espaço da pintura (1200x675).
-const QUEDA = 'M465,52 L733,70 L786,170 L804,300 L828,428 L505,428 L495,300 L487,200 Z'
-const TOPO = 52
-const FUNDO = 428
+// A queda para antes da cabeça da mulher da direita (x≈500, y≈420).
+const QUEDA = 'M468,56 L728,72 L790,180 L815,300 L832,425 L560,425 L540,408 L472,408 L487,300 L490,100 Z'
+const TOPO = 56
+const FUNDO = 425
 
 interface Risco {
   x: number
@@ -24,7 +25,7 @@ function gerarRiscos(semente: number, quantidade: number, tile: number, larguras
   const riscos: Risco[] = []
   for (let i = 0; i < quantidade; i++) {
     riscos.push({
-      x: r.entre(470, 825),
+      x: r.entre(472, 830),
       y: r.entre(0, tile),
       comprimento: r.entre(28, 96),
       largura: r.entre(larguras[0], larguras[1]),
@@ -37,23 +38,23 @@ function gerarRiscos(semente: number, quantidade: number, tile: number, larguras
 
 const CAMADAS = [
   // fundo: mais lenta, mais larga, mais transparente
-  { tile: 300, duracao: 1.9, opacidade: 0.55, riscos: gerarRiscos(7, 70, 300, [5, 11], ['#aad9cd', '#fcf1d4', '#93cfc4']) },
+  { tile: 300, duracao: 1.9, opacidade: 0.55, riscos: gerarRiscos(7, 70, 300, [5, 11], ['#a3cdc8', '#f9eacd', '#aad4ce']) },
   // frente: rápida e fina
-  { tile: 240, duracao: 1.05, opacidade: 0.85, riscos: gerarRiscos(21, 85, 240, [2, 5], ['#fdf4da', '#fcf1d4', '#b5e0d2']) },
+  { tile: 240, duracao: 1.05, opacidade: 0.85, riscos: gerarRiscos(21, 85, 240, [2, 5], ['#faebcc', '#f9eacd', '#d0e2d5']) },
 ]
 
 const r = criarAleatorio(99)
-// Bolhas na cor da espuma pintada, logo abaixo da borda dela (y≈414–434).
-const ESPUMA = Array.from({ length: 26 }, (_, i) => ({
-  cx: 420 + (i / 25) * 450 + r.entre(-10, 10),
-  cy: r.entre(442, 456),
-  raio: r.entre(12, 22),
+// Bolhas na cor da espuma pintada, na borda de baixo dela (y≈470–485), só à direita das mulheres.
+const ESPUMA = Array.from({ length: 20 }, (_, i) => ({
+  cx: 625 + (i / 19) * 300 + r.entre(-8, 8),
+  cy: r.entre(466, 476),
+  raio: r.entre(10, 17),
   atraso: r.entre(0, 2.4),
   duracao: r.entre(1.8, 2.8),
 }))
 const RESPINGOS = Array.from({ length: 26 }, () => ({
-  cx: r.entre(470, 840),
-  cy: r.entre(405, 435),
+  cx: r.entre(615, 830),
+  cy: r.entre(410, 440),
   raio: r.entre(2.5, 6),
   atraso: r.entre(0, 2.2),
   duracao: r.entre(1.3, 2.2),
@@ -62,8 +63,8 @@ const RESPINGOS = Array.from({ length: 26 }, () => ({
 const ONDINHAS = Array.from({ length: 14 }, (_, i) => {
   const lado = i % 2 === 0 ? -1 : 1
   return {
-    x: r.entre(560, 740) + lado * r.entre(0, 120),
-    y: r.entre(500, 610),
+    x: r.entre(690, 800) + lado * r.entre(0, 90),
+    y: r.entre(510, 615),
     comprimento: r.entre(36, 90),
     atraso: r.entre(0, 4),
     duracao: r.entre(3.2, 5),
@@ -91,7 +92,11 @@ export function Cachoeira() {
   return (
     <div className={s.faixa}>
       <div className={s.quadro}>
-        <img src={cachoeira} alt="Pintura em guache de uma cachoeira entre pedras com musgo" loading="lazy" />
+        <img
+          src={cachoeira}
+          alt="Pintura em guache de uma cachoeira; três mulheres negras de biquíni, de costas, sentadas na pedra, olham a água cair com as tranças ao vento"
+          loading="lazy"
+        />
         <svg className={s.animacao} viewBox="0 0 1200 675" aria-hidden="true" preserveAspectRatio="none">
           <defs>
             <clipPath id="cachoeira-queda">
@@ -141,7 +146,7 @@ export function Cachoeira() {
               cx={p.cx}
               cy={p.cy}
               r={p.raio}
-              fill="#fcf0d2"
+              fill="#f9eacd"
               style={{ '--atraso': `${p.atraso}s`, '--duracao': `${p.duracao}s`, '--deriva': `${p.deriva}px` } as Vars}
             />
           ))}
@@ -154,7 +159,7 @@ export function Cachoeira() {
               cx={e.cx}
               cy={e.cy}
               r={e.raio}
-              fill="#fcf0d2"
+              fill="#f8e6c7"
               style={{ '--atraso': `${e.atraso}s`, '--duracao': `${e.duracao}s` } as Vars}
             />
           ))}
@@ -168,7 +173,7 @@ export function Cachoeira() {
               x2={o.x + o.comprimento}
               y1={o.y}
               y2={o.y}
-              stroke="#b9e3dc"
+              stroke="#7cbcc0"
               strokeWidth={4}
               strokeLinecap="round"
               style={{ '--atraso': `${o.atraso}s`, '--duracao': `${o.duracao}s`, '--deriva': `${o.deriva}px` } as Vars}
@@ -199,7 +204,7 @@ export function Cachoeira() {
             </g>
           ))}
         </svg>
-        <Banhistas className={s.banhistas} />
+        <Trancas className={s.trancas} />
       </div>
     </div>
   )
