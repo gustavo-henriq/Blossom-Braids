@@ -15,7 +15,7 @@ export function Hero() {
       <img
         className={s.ilustracao}
         src={ilustracao}
-        alt="Ilustração de uma mulher de costas segurando as tranças longas com búzios"
+        alt="Ilustração de uma mulher de costas segurando as tranças longas com anéis dourados"
         width={1200}
         height={1490}
         fetchPriority="high"
