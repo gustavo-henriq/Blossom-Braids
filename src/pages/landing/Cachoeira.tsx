@@ -6,8 +6,8 @@ import s from './Cachoeira.module.css'
 
 // Coordenadas no espaço da pintura (1200x675).
 // A queda para antes da cabeça da mulher da direita (x≈500, y≈420).
-const QUEDA = 'M468,56 L728,72 L790,180 L815,300 L832,425 L560,425 L540,408 L472,408 L487,300 L490,100 Z'
-const TOPO = 56
+const QUEDA = 'M470,63 L726,79 L790,180 L815,300 L832,425 L560,425 L540,408 L472,408 L487,300 L490,100 Z'
+const TOPO = 63
 const FUNDO = 425
 
 interface Risco {
@@ -74,16 +74,21 @@ const ONDINHAS = Array.from({ length: 14 }, (_, i) => {
 
 
 // Pássaros atravessando da esquerda para a direita (o mesmo sentido do vento nas tranças).
+// Ciclo de voo: três batidas de asa (sobe um pouco), depois plana de asas abertas (desce devagar, inclina).
 const ASA_CIMA = 'M-22,-9 C-14,-12 -6,-7 0,1 C6,-7 14,-12 22,-9 C14,-4 6,0 0,6 C-6,0 -14,-4 -22,-9 Z'
 const ASA_BAIXO = 'M-22,7 C-14,1 -6,-1 0,2 C6,-1 14,1 22,7 C14,5 6,5 0,6 C-6,5 -14,5 -22,7 Z'
+const ASA_PLANA = 'M-22,-3 C-14,-6 -6,-5 0,1 C6,-5 14,-6 22,-3 C14,-1 6,2 0,6 C-6,2 -14,-1 -22,-3 Z'
+const ASAS = [ASA_CIMA, ASA_BAIXO, ASA_CIMA, ASA_BAIXO, ASA_CIMA, ASA_BAIXO, ASA_PLANA, ASA_PLANA, ASA_CIMA].join(';')
+const ASAS_TEMPOS = '0;0.1;0.2;0.3;0.4;0.5;0.57;0.9;1'
+const SUAVE = Array.from({ length: 8 }, () => '0.45 0 0.55 1').join('; ')
 const PASSAROS = [
-  // bando de três
-  { y: 150, escala: 2.3, duracao: 11, atraso: -3, bater: 0.46, x: 0 },
-  { y: 118, escala: 1.9, duracao: 11, atraso: -3, bater: 0.52, x: -92 },
-  { y: 186, escala: 1.8, duracao: 11, atraso: -3, bater: 0.5, x: -128 },
-  // avulsos, mais longe
-  { y: 250, escala: 1.4, duracao: 14, atraso: -9, bater: 0.4, x: 0 },
-  { y: 96, escala: 1.25, duracao: 16, atraso: -1, bater: 0.38, x: 0 },
+  // bando de três (mesma travessia, cada um no seu ritmo de asa)
+  { y: 150, escala: 2.3, duracao: 12, atraso: -3, ciclo: 2.2, fase: 0, x: 0, deriva: 4.6, amp: 7 },
+  { y: 118, escala: 1.9, duracao: 12, atraso: -3, ciclo: 2.0, fase: -0.8, x: -92, deriva: 5.3, amp: 9 },
+  { y: 186, escala: 1.8, duracao: 12, atraso: -3, ciclo: 2.4, fase: -1.5, x: -128, deriva: 4.1, amp: 8 },
+  // avulsos, mais longe e mais lentos
+  { y: 250, escala: 1.4, duracao: 15, atraso: -9, ciclo: 2.7, fase: -0.4, x: 0, deriva: 6.2, amp: 12 },
+  { y: 96, escala: 1.25, duracao: 17, atraso: -1, ciclo: 2.9, fase: -1.9, x: 0, deriva: 5.7, amp: 10 },
 ]
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>
@@ -186,17 +191,47 @@ export function Cachoeira() {
               className={s.passaro}
               style={{ '--duracao': `${p.duracao}s`, '--atraso': `${p.atraso}s` } as Vars}
             >
-              <g className={s.passaroOnda} style={{ '--atraso': `${i * -0.7}s` } as Vars}>
+              <g
+                className={s.passaroOnda}
+                style={{ '--deriva': `${p.deriva}s`, '--amp': `${p.amp}px`, '--atraso': `${i * -1.3}s` } as Vars}
+              >
                 <g transform={`translate(${p.x} ${p.y}) scale(${p.escala})`}>
                   <path d={ASA_CIMA} fill="#fff7ea" stroke="#2a160e" strokeWidth={2} strokeLinejoin="round">
                     <animate
                       attributeName="d"
-                      values={`${ASA_CIMA};${ASA_BAIXO};${ASA_CIMA}`}
-                      dur={`${p.bater}s`}
-                      begin={`${(i * 0.13).toFixed(2)}s`}
+                      values={ASAS}
+                      keyTimes={ASAS_TEMPOS}
+                      dur={`${p.ciclo}s`}
+                      begin={`${p.fase}s`}
                       repeatCount="indefinite"
                       calcMode="spline"
-                      keySplines="0.45 0 0.55 1; 0.45 0 0.55 1"
+                      keySplines={SUAVE}
+                    />
+                    {/* sobe enquanto bate, desce devagar planando */}
+                    <animateTransform
+                      attributeName="transform"
+                      type="translate"
+                      additive="sum"
+                      values="0 1.5; 0 -2.5; 0 -3; 0 1.5"
+                      keyTimes="0;0.5;0.6;1"
+                      dur={`${p.ciclo}s`}
+                      begin={`${p.fase}s`}
+                      repeatCount="indefinite"
+                      calcMode="spline"
+                      keySplines="0.4 0 0.6 1; 0.4 0 0.6 1; 0.4 0 0.6 1"
+                    />
+                    {/* inclina de leve ao planar */}
+                    <animateTransform
+                      attributeName="transform"
+                      type="rotate"
+                      additive="sum"
+                      values="0; 0; -5; 3; 0"
+                      keyTimes="0;0.5;0.68;0.9;1"
+                      dur={`${p.ciclo}s`}
+                      begin={`${p.fase}s`}
+                      repeatCount="indefinite"
+                      calcMode="spline"
+                      keySplines="0.4 0 0.6 1; 0.4 0 0.6 1; 0.4 0 0.6 1; 0.4 0 0.6 1"
                     />
                   </path>
                 </g>

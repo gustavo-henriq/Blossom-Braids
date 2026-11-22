@@ -99,25 +99,26 @@
   animation: voar var(--duracao) linear var(--atraso) infinite;
 }
 
+/* Travessia em leve subida; a altura ainda oscila devagar (cada pássaro no seu tempo). */
 @keyframes voar {
   from {
-    transform: translateX(-140px);
+    transform: translate(-140px, 14px);
   }
   to {
-    transform: translateX(1340px);
+    transform: translate(1340px, -20px);
   }
 }
 
 .passaroOnda {
-  animation: planar 1.7s ease-in-out var(--atraso) infinite alternate;
+  animation: planar var(--deriva) ease-in-out var(--atraso) infinite alternate;
 }
 
 @keyframes planar {
   from {
-    transform: translateY(-9px);
+    transform: translateY(calc(var(--amp) * -1));
   }
   to {
-    transform: translateY(9px);
+    transform: translateY(var(--amp));
   }
 }
 
