@@ -1,0 +1,66 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  background: var(--amarelo);
+  color: var(--tinta-hero);
+  padding: 28px var(--margem) 36px;
+  overflow: hidden;
+}
+
+/* Camada fixa em 390x810 (como no Figma), centralizada: não estica e não cai sobre o texto. */
+.textura {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 390px;
+  max-width: none;
+  height: 810px;
+  transform: translateX(-50%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.local {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.54px;
+}
+
+.ilustracao {
+  width: 100%;
+  height: 430px;
+  object-fit: cover;
+  border-radius: 175px 175px 28px 28px;
+}
+
+.titulo {
+  font-size: 46px;
+  line-height: 0.98;
+  letter-spacing: -0.46px;
+}
+
+.texto {
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.cta {
+  display: block;
+  background: var(--tinta-hero);
+  color: var(--amarelo-botao);
+  border-radius: 999px;
+  padding: 16px;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}

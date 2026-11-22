@@ -1,0 +1,657 @@
+.camada {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- Topo amarelo + fileira de mulheres ---------- */
+.topo {
+  background: var(--amarelo);
+  border-bottom: 2px solid var(--tinta);
+}
+
+.topoBarra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px var(--margem);
+}
+
+.voltar {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--tinta);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.mulheres {
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- Feche sua trança (teal escuro) ---------- */
+.feche {
+  position: relative;
+  isolation: isolate;
+  background: var(--teal);
+  color: var(--papel);
+  padding: 24px var(--margem) 22px;
+}
+
+.feche :focus-visible {
+  outline-color: var(--papel);
+}
+
+.fecheTitulo {
+  font-size: 30px;
+  line-height: 34px;
+  margin-bottom: 16px;
+}
+
+.lista {
+  position: relative;
+  list-style: none;
+  border-top: 1px solid rgba(255, 247, 234, 0.2);
+}
+
+.lista::after {
+  content: '';
+  position: absolute;
+  inset: -6px -8px;
+  border: 2px solid var(--papel);
+  border-radius: 18px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.listaDestaque::after {
+  opacity: 1;
+}
+
+.item {
+  border-bottom: 1px solid rgba(255, 247, 234, 0.2);
+}
+
+.gatilho {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  background: transparent;
+  border: 0;
+  text-align: left;
+}
+
+.miniatura {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--papel-2);
+  border: 1.5px solid rgba(255, 247, 234, 0.3);
+  overflow: hidden;
+}
+
+.miniatura img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.linhaModelo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.nomeModelo {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--papel);
+  white-space: nowrap;
+}
+
+.pontilhado {
+  flex: 1;
+  min-width: 10px;
+  border-bottom: 1.5px dotted rgba(255, 247, 234, 0.5);
+  transform: translateY(-3px);
+}
+
+.preco {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--papel);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.seta {
+  display: inline-flex;
+  align-self: center;
+  width: 12px;
+  height: 12px;
+  margin-left: 2px;
+  flex-shrink: 0;
+  color: rgba(255, 247, 234, 0.75);
+}
+
+.painel {
+  padding: 4px 0 16px;
+}
+
+.controle + .controle {
+  margin-top: 12px;
+}
+
+.rotuloControle {
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.32px;
+  text-transform: uppercase;
+  color: rgba(255, 247, 234, 0.75);
+}
+
+.opcoes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.tile {
+  --fundo-tile: var(--papel);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 6px;
+  background: var(--fundo-tile);
+  border: 2px solid transparent;
+  border-radius: 16px;
+  color: var(--tinta);
+}
+
+.tile[aria-pressed='true'] {
+  --fundo-tile: var(--amarelo);
+  border-color: var(--tinta);
+}
+
+.feche .tile:focus-visible {
+  outline-color: var(--amarelo);
+}
+
+.grade {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  padding: 2px;
+  border: 1.5px solid var(--tinta);
+  border-radius: 5px;
+  background: var(--fundo-tile);
+}
+
+.gradeCelula {
+  background: var(--tinta-2);
+  border-radius: 1px;
+}
+
+.tile[aria-pressed='true'] .gradeCelula {
+  background: var(--tinta);
+}
+
+.silhueta {
+  width: 36px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.corpo {
+  fill: var(--fundo-tile);
+}
+
+.opcaoNome {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.opcaoDelta {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--tinta-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.fecheRodape {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.estimativa {
+  font-size: 22px;
+  line-height: 26px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Agenda (creme) ---------- */
+.agenda {
+  position: relative;
+  isolation: isolate;
+  background: var(--papel);
+  color: var(--tinta);
+  padding: 20px var(--margem) 28px;
+  min-height: 704px;
+}
+
+.agendaTitulo {
+  font-size: 30px;
+  line-height: 34px;
+  margin-bottom: 16px;
+}
+
+.calendarioArea {
+  position: relative;
+}
+
+.calendario {
+  background: var(--papel-2);
+  border: 2px solid var(--tinta);
+  border-radius: 20px;
+  padding: 14px 12px 12px;
+  transition: opacity 0.15s ease;
+}
+
+.travado {
+  opacity: 0.35;
+  pointer-events: none;
+  user-select: none;
+}
+
+.calTrava {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  background: var(--papel);
+  border: 2px solid var(--tinta);
+  border-radius: 999px;
+  padding: 12px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--tinta);
+  white-space: nowrap;
+}
+
+.avisoLotado {
+  display: inline-block;
+  margin-top: 10px;
+  background: var(--amarelo);
+  color: var(--tinta);
+  border: 2px solid var(--tinta);
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.calCabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding: 0 4px;
+}
+
+.calMes {
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: lowercase;
+}
+
+.calNav {
+  display: flex;
+  gap: 6px;
+}
+
+.calNavBotao {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--tinta);
+  border-radius: 50%;
+  background: var(--papel);
+  color: var(--tinta);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.calNavBotao:disabled {
+  border-color: rgba(42, 22, 14, 0.2);
+  color: rgba(42, 22, 14, 0.3);
+  background: transparent;
+  cursor: not-allowed;
+}
+
+.calSemana {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 4px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--tinta-2);
+}
+
+.calSemana span {
+  padding: 4px 0;
+}
+
+.calGrade {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 4px;
+}
+
+.calCelula {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+}
+
+.calDia {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.calSelo {
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+}
+
+.calNumero {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--tinta);
+  font-variant-numeric: tabular-nums;
+}
+
+.calEscolhido {
+  background: var(--tinta);
+}
+
+.calEscolhido .calNumero,
+.calEscolhido .calSelo {
+  color: var(--amarelo);
+}
+
+.calFechado {
+  cursor: not-allowed;
+}
+
+.calFechado .calNumero,
+.calFechado .calSelo {
+  color: rgba(94, 61, 42, 0.35);
+  font-weight: 500;
+}
+
+.calLotado .calNumero {
+  color: rgba(94, 61, 42, 0.55);
+  text-decoration: line-through;
+  font-weight: 500;
+}
+
+.calLotado .calSelo {
+  color: rgba(94, 61, 42, 0.45);
+}
+
+.calLegenda {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--tinta-2);
+}
+
+.legLotado {
+  color: rgba(94, 61, 42, 0.55);
+  text-decoration: line-through;
+  font-variant-numeric: tabular-nums;
+}
+
+.legFechado {
+  color: rgba(94, 61, 42, 0.35);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Horários */
+.horarios {
+  margin-top: 16px;
+}
+
+.horariosTitulo {
+  margin-bottom: 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.horariosGrade {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.horario {
+  height: 36px;
+  border: 2px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--papel);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tinta);
+  font-variant-numeric: tabular-nums;
+}
+
+.horario[aria-pressed='true'] {
+  background: var(--tinta);
+  color: var(--amarelo);
+}
+
+.horariosVazio {
+  padding: 6px 0;
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+
+/* Barra do dia 8h–20h */
+.barraDia {
+  margin-top: 14px;
+}
+
+.barraTrilho {
+  position: relative;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--papel-2);
+  overflow: hidden;
+}
+
+.barraOcupado {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.barraEscolha {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 2px;
+  overflow: hidden;
+  background: var(--amarelo);
+  border: 2px solid var(--tinta);
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.barraApertada {
+  font-size: 9px;
+  letter-spacing: -0.03em;
+}
+
+.barraEscala {
+  position: relative;
+  height: 20px;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--tinta-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.barraEscala span {
+  position: absolute;
+  top: 5px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.barraLegenda {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--tinta-2);
+}
+
+.barraLegenda > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.amostra {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 3px;
+}
+
+.amostraOcupado {
+  background: var(--papel-2);
+  border: 1px solid rgba(94, 61, 42, 0.35);
+}
+
+.amostraEscolha {
+  background: var(--amarelo);
+  border: 1.5px solid var(--tinta);
+}
+
+/* Nome */
+.campo {
+  margin-top: 18px;
+}
+
+.campoRotulo {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.campoNome {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  background: var(--papel-2);
+  border: 2px solid var(--tinta);
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.campoNome::placeholder {
+  color: rgba(94, 61, 42, 0.55);
+}
+
+/* Resumo + botão */
+.final {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(42, 22, 14, 0.18);
+}
+
+.resumo {
+  margin-bottom: 14px;
+}
+
+.resumoLinha {
+  font-size: 20px;
+  line-height: 24px;
+}
+
+.resumoMeta {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.nota {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--tinta-2);
+}
+
+.provisorio {
+  margin-top: 2px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--tinta-2);
+}

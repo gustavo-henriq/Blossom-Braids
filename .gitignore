@@ -1,0 +1,11 @@
+node_modules
+dist
+*.local
+.env
+.DS_Store
+*.log
+.vite
+
+# Material de design (fica só local)
+.deslop/
+/assets/

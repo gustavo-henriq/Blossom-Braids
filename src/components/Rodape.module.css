@@ -1,0 +1,46 @@
+.rodape {
+  position: relative;
+  isolation: isolate;
+  background: var(--tinta);
+  color: var(--papel-2);
+  padding: 4px var(--margem) 36px;
+}
+
+.conteudo {
+  position: relative;
+  z-index: 1;
+}
+
+.fio {
+  border: 0;
+  height: 1px;
+  background: rgba(255, 247, 234, 0.16);
+  margin: 0 0 18px;
+}
+
+.linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.texto {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--papel-2);
+  text-align: right;
+}
+
+.texto a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.texto a:hover {
+  text-decoration: underline;
+}
+
+.rodape :focus-visible {
+  outline-color: var(--amarelo);
+}

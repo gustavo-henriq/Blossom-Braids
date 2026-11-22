@@ -1,0 +1,110 @@
+.feedback {
+  position: relative;
+  isolation: isolate;
+  background: var(--laranja);
+  padding: 22px var(--margem) 28px;
+  overflow: hidden;
+}
+
+.margarida {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.estrela {
+  position: absolute;
+  top: 64px;
+  right: 26px;
+  z-index: 1;
+}
+
+.conteudo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cabecalho {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.selo {
+  display: inline-block;
+  background: var(--tinta);
+  color: var(--papel);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 1.32px;
+}
+
+.titulo {
+  max-width: 240px;
+  font-size: 28px;
+  line-height: 32px;
+  color: var(--papel);
+}
+
+.galeria {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.galeria img {
+  width: 100%;
+  height: 124px;
+  object-fit: cover;
+  border: 2px solid var(--tinta);
+  border-radius: 55px 55px 16px 16px;
+  background: var(--papel-2);
+}
+
+/* Depoimento como etiqueta levemente inclinada (acabamento "média"). */
+.depoimento {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--papel);
+  border: 2px solid var(--tinta);
+  border-radius: 4px;
+  padding: 18px;
+  transform: rotate(-1.5deg);
+  margin: 4px 2px 0;
+}
+
+.aspas {
+  font-size: 34px;
+  line-height: 0.8;
+  height: 18px;
+  color: var(--laranja);
+}
+
+.citacao {
+  font-family: var(--fonte-titulo);
+  font-style: italic;
+  font-weight: 400;
+  font-variation-settings: 'SOFT' 0, 'WONK' 1;
+  font-size: 16px;
+  line-height: 23px;
+  color: var(--tinta);
+}
+
+.assinatura {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--tinta-2);
+}

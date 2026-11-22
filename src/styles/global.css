@@ -1,0 +1,140 @@
+:root {
+  --tinta: #2a160e;
+  --tinta-2: #5e3d2a;
+  --tinta-hero: #0f0601;
+  --papel: #fff7ea;
+  --papel-2: #f3e6cf;
+  --amarelo: #ffc21a;
+  --amarelo-botao: #ffc71b;
+  --teal: #174549;
+  --laranja: #f08a24;
+
+  --fonte-titulo: 'Fraunces', Georgia, serif;
+  --fonte-texto: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --margem: 20px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  /* Desktop: a coluna do celular fica centralizada sobre a tinta. */
+  background: var(--tinta);
+  color: var(--tinta);
+  font-family: var(--fonte-texto);
+  font-size: 15px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  font-optical-sizing: auto;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.pagina {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  min-height: 100vh;
+  margin: 0 auto;
+  background: var(--papel);
+  overflow-x: clip;
+}
+
+.fraunces {
+  font-family: var(--fonte-titulo);
+  font-weight: 900;
+  font-style: italic;
+  font-variation-settings: 'SOFT' 0, 'WONK' 1;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Botões (recipes.md) */
+.btn {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 999px;
+  padding: 15px 20px;
+  font: 700 15px/1.2 var(--fonte-texto);
+  text-align: center;
+  text-decoration: none;
+}
+
+.btn-claro {
+  background: var(--amarelo);
+  color: var(--tinta);
+}
+
+.btn-escuro {
+  background: var(--tinta);
+  color: var(--amarelo);
+}
+
+.btn-guia {
+  background: transparent;
+  color: var(--tinta);
+  border: 2px solid var(--tinta);
+  padding: 13px 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

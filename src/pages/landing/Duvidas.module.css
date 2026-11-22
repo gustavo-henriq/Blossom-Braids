@@ -1,0 +1,70 @@
+.duvidas {
+  position: relative;
+  isolation: isolate;
+  background: var(--amarelo);
+  padding: 22px var(--margem) 30px;
+  overflow: hidden;
+}
+
+.detalhe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.conteudo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.titulo {
+  font-size: 28px;
+  line-height: 32px;
+  color: var(--tinta);
+}
+
+.item {
+  background: var(--papel);
+  border: 2px solid var(--tinta);
+  border-radius: 16px;
+}
+
+.pergunta {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: transparent;
+  border: 0;
+  border-radius: 14px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--tinta);
+}
+
+.sinal {
+  flex-shrink: 0;
+  width: 14px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.resposta {
+  padding: 0 16px 14px;
+  margin-top: -4px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--tinta-2);
+}
