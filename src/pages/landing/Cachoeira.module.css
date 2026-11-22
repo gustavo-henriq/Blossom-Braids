@@ -121,26 +121,44 @@
   }
 }
 
-/* Tranças ao vento: giram de leve a partir da nuca (rajada levanta, calmaria assenta). */
-.tranca {
+/* Tranças ao vento: cada fatia gira a partir da nuca; o giro cresce e atrasa rumo à ponta. */
+.tranca,
+.trancaPonta {
   transform-box: view-box;
   transform-origin: var(--pivo);
+}
+
+.tranca {
   animation: vento var(--duracao) ease-in-out var(--atraso) infinite;
 }
 
 @keyframes vento {
   0%,
   100% {
-    transform: rotate(0deg) scaleX(1);
+    transform: rotate(0deg);
   }
-  35% {
-    transform: rotate(-4.5deg) scaleX(1.035);
+  32% {
+    transform: rotate(calc(var(--amp) * -1deg));
   }
-  60% {
-    transform: rotate(-2deg) scaleX(1.015);
+  55% {
+    transform: rotate(calc(var(--amp) * -0.55deg));
   }
-  80% {
-    transform: rotate(1.2deg) scaleX(0.99);
+  78% {
+    transform: rotate(calc(var(--amp) * 0.25deg));
+  }
+}
+
+/* Tremor rápido nas pontas, como cabelo batendo ao vento. */
+.trancaPonta {
+  animation: tremular 0.62s ease-in-out var(--atraso) infinite alternate;
+}
+
+@keyframes tremular {
+  from {
+    transform: rotate(calc(var(--tremor) * -1deg));
+  }
+  to {
+    transform: rotate(calc(var(--tremor) * 1deg));
   }
 }
 
@@ -149,7 +167,8 @@
     display: none;
   }
 
-  .tranca {
+  .tranca,
+  .trancaPonta {
     animation: none;
   }
 }
