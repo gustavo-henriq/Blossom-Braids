@@ -26,7 +26,7 @@ interface Banhista {
 }
 
 const BANHISTAS: Banhista[] = [
-  // magra, pele retinta, knotless com búzios, biquíni mostarda
+  // magra, pele retinta, knotless com anéis dourados e fio laranja, biquíni mostarda
   { x: 196, y: 498, escala: 1.3, ombro: 13, cintura: 9, quadril: 13.5, pele: '#3a1f13', sombra: '#26130b', biquini: '#ffc21a', tranca: 'knotless', cabelo: '#140a05', brilho: '#3d2416' },
   // média, marrom médio, box braids, biquíni laranja
   { x: 258, y: 518, escala: 1.3, ombro: 15, cintura: 12, quadril: 17.5, pele: '#7a4a2c', sombra: '#5c341d', biquini: '#f08a24', tranca: 'box', cabelo: '#2a160e', brilho: '#6e4128' },
@@ -79,7 +79,7 @@ function Pessoa({ b, indice, parado }: { b: Banhista; indice: number; parado: bo
       duracao: r.entre(2.6, 3.4).toFixed(2),
     }
   })
-  const marcador = b.tranca === 'knotless' ? 'url(#banhista-buzio)' : b.tranca === 'gypsy' ? 'url(#banhista-cacho)' : undefined
+  const marcador = b.tranca === 'knotless' ? 'url(#banhista-anel)' : b.tranca === 'gypsy' ? 'url(#banhista-cacho)' : undefined
 
   return (
     <g transform={`translate(${b.x} ${b.y}) scale(${b.escala})`}>
@@ -140,9 +140,9 @@ export function Banhistas({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 1200 675" preserveAspectRatio="none" aria-hidden="true">
       <defs>
-        <marker id="banhista-buzio" viewBox="-3 -3 6 6" markerWidth="4.2" markerHeight="4.2" markerUnits="userSpaceOnUse" orient="auto">
-          <ellipse rx={2.6} ry={1.7} fill="#fff7ea" />
-          <path d="M-1.6,0 L1.6,0" stroke="#5e3d2a" strokeWidth={0.7} />
+        <marker id="banhista-anel" viewBox="-3 -3 6 6" markerWidth="4.4" markerHeight="4.4" markerUnits="userSpaceOnUse" orient="auto">
+          <rect x={-2.4} y={-1.9} width={2.6} height={3.8} rx={0.6} fill="#ffc21a" />
+          <rect x={0.6} y={-1.6} width={1.6} height={3.2} rx={0.5} fill="#f08a24" />
         </marker>
         <marker id="banhista-cacho" viewBox="-4 -4 8 8" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
           <path d="M-2.5,0 a1.8,1.8 0 1 1 2.4,1.6 a1.5,1.5 0 1 1 2,1.6" fill="none" stroke="#3b1f10" strokeWidth={1.3} strokeLinecap="round" />
