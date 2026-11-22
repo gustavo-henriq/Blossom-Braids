@@ -1,13 +1,13 @@
 import ilustracao from '../../assets/hero-ilustracao-arco.webp'
-import textura from '../../assets/hero-textura-sementes-petalas.svg'
 import { Logo } from '../../components/Logo'
 import { rolarAte } from '../../lib/rolagem'
 import s from './Hero.module.css'
+import { HeroTextura } from './HeroTextura'
 
 export function Hero() {
   return (
     <section className={s.hero} aria-label="Início">
-      <img className={s.textura} src={textura} alt="" aria-hidden="true" />
+      <HeroTextura className={s.textura} />
       <div className={s.topo}>
         <Logo cor="var(--tinta-hero)" largura={118} />
         <span className={s.local}>OLINDA · PE</span>

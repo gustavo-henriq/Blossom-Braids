@@ -1,0 +1,101 @@
+/* Faixa de 188px; a pintura (16:9) cobre a largura e fica centralizada na vertical. */
+.faixa {
+  position: relative;
+  height: 188px;
+  overflow: hidden;
+  background: var(--teal);
+}
+
+.quadro {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  aspect-ratio: 1200 / 675;
+  transform: translateY(-50%);
+}
+
+.quadro img,
+.animacao {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.quadro img {
+  object-fit: cover;
+}
+
+.queda {
+  animation: cair var(--duracao) linear infinite;
+  will-change: transform;
+}
+
+@keyframes cair {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(var(--tile));
+  }
+}
+
+.espuma {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: borbulhar var(--duracao) ease-in-out var(--atraso) infinite alternate;
+}
+
+@keyframes borbulhar {
+  from {
+    transform: scale(0.86) translateY(3px);
+  }
+  to {
+    transform: scale(1.06) translateY(-2px);
+  }
+}
+
+.respingo {
+  opacity: 0;
+  animation: respingar var(--duracao) ease-out var(--atraso) infinite;
+}
+
+@keyframes respingar {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(var(--deriva), -46px);
+    opacity: 0;
+  }
+}
+
+.ondinha {
+  opacity: 0;
+  animation: ondular var(--duracao) ease-in-out var(--atraso) infinite;
+}
+
+@keyframes ondular {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateX(var(--deriva));
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animacao {
+    display: none;
+  }
+}

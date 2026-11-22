@@ -23,6 +23,13 @@
   pointer-events: none;
 }
 
+.textura svg {
+  width: 390px;
+  height: 810px;
+  max-width: none;
+  overflow: visible;
+}
+
 .topo {
   display: flex;
   align-items: center;
