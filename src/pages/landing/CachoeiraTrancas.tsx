@@ -6,18 +6,21 @@ import s from './Cachoeira.module.css'
 
 /**
  * Tranças das três mulheres, recortadas da pintura e sobrepostas à versão "sem tranças".
- * Cada trança é fatiada em faixas verticais da nuca até a ponta: todas giram em torno da nuca,
- * mas quanto mais longe dela, maior o giro e mais atrasado — a rajada corre da raiz para a ponta
- * como uma onda. As pontas ainda tremulam rápido. Coordenadas no espaço da pintura (1200x675).
+ * Loop: as tranças começam caídas nas costas, o vento levanta até a posição da pintura
+ * (soprada para a direita, como os pássaros) e elas descem de novo.
+ * Cada trança é fatiada da nuca à ponta; as fatias seguem o mesmo giro com um pequeno atraso,
+ * então a ponta vem por último (efeito chicote). A cabeça fica parada.
+ * Coordenadas no espaço da pintura (1200x675).
  */
 const TRANCAS = [
-  { src: tranca1, x: 307, y: 384, w: 67, h: 92, pivo: [322, 414], duracao: 3.4, atraso: 0 },
-  { src: tranca2, x: 399, y: 399, w: 92, h: 89, pivo: [420, 428], duracao: 3.1, atraso: -0.9 },
-  { src: tranca3, x: 489, y: 415, w: 113, h: 79, pivo: [517, 444], duracao: 3.7, atraso: -1.7 },
+  { src: tranca1, x: 308, y: 385, w: 81, h: 90, pivo: [324, 413], cabeca: [323, 399, 14], atraso: 0 },
+  { src: tranca2, x: 401, y: 400, w: 87, h: 87, pivo: [421, 428], cabeca: [418, 416, 14], atraso: -0.35 },
+  { src: tranca3, x: 493, y: 418, w: 106, h: 71, pivo: [517, 444], cabeca: [510, 431, 14], atraso: -0.7 },
 ] as const
 
-const FATIAS = 9
-const SOBRA = 1.5 // sobreposição entre fatias, para não abrir emenda
+const FATIAS = 12
+const SOBRA = 2 // sobreposição entre fatias, para não abrir emenda
+const ATRASO_PONTA = 0.42 // s: quanto a ponta segue atrás da raiz
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>
 
@@ -26,17 +29,24 @@ export function Trancas({ className }: { className?: string }) {
     <svg className={className} viewBox="0 0 1200 675" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         {TRANCAS.map((t, i) => {
-          const inicio = t.pivo[0] + 3
-          const passo = (t.x + t.w - inicio) / FATIAS
+          const [cx, cy, r] = t.cabeca
+          const passo = (t.x + t.w - (t.x - 30)) / FATIAS
           return (
             <g key={i}>
-              {/* raiz (cabeça e nuca): não se mexe */}
-              <clipPath id={`trc-${i}-raiz`} clipPathUnits="userSpaceOnUse">
-                <rect x={t.x} y={t.y} width={inicio - t.x + SOBRA} height={t.h} />
+              {/* parte fixa: a cabeça e tudo acima do meio dela (o alto do cabelo) */}
+              <clipPath id={`trc-${i}-cabeca`} clipPathUnits="userSpaceOnUse">
+                <circle cx={cx} cy={cy} r={r} />
+                <rect x={cx - r - 8} y={cy - 40} width={r * 2 + 16} height={40} />
               </clipPath>
+              {/* as tranças em movimento nunca passam por cima da cabeça */}
+              <mask id={`trc-${i}-sem-cabeca`} maskUnits="userSpaceOnUse" x={0} y={0} width={1200} height={675}>
+                <rect width={1200} height={675} fill="#fff" />
+                <circle cx={cx} cy={cy} r={r - 0.5} fill="#000" />
+                <rect x={cx - r - 7.5} y={cy - 40} width={r * 2 + 15} height={39.5} fill="#000" />
+              </mask>
               {Array.from({ length: FATIAS }, (_, k) => (
                 <clipPath key={k} id={`trc-${i}-${k}`} clipPathUnits="userSpaceOnUse">
-                  <rect x={inicio + k * passo - SOBRA} y={t.y - 20} width={passo + SOBRA * 2} height={t.h + 40} />
+                  <rect x={t.x - 30 + k * passo - SOBRA} y={t.y - 40} width={passo + SOBRA * 2} height={t.h + 80} />
                 </clipPath>
               ))}
             </g>
@@ -51,31 +61,27 @@ export function Trancas({ className }: { className?: string }) {
         )
         return (
           <g key={i}>
-            {imagem(`trc-${i}-raiz`)}
-            {Array.from({ length: FATIAS }, (_, k) => {
-              const d = (k + 1) / FATIAS // 0 → nuca, 1 → ponta
-              return (
-                <g
-                  key={k}
-                  className={s.tranca}
-                  style={
-                    {
-                      '--pivo': origem,
-                      '--amp': (0.6 + 6.4 * d * d).toFixed(2),
-                      '--duracao': `${t.duracao}s`,
-                      '--atraso': `${(t.atraso - d * 0.55).toFixed(2)}s`,
-                    } as Vars
-                  }
-                >
+            <g mask={`url(#trc-${i}-sem-cabeca)`}>
+              {Array.from({ length: FATIAS }, (_, k) => {
+                const d = k / (FATIAS - 1) // 0 → nuca, 1 → ponta
+                return (
                   <g
-                    className={s.trancaPonta}
-                    style={{ '--pivo': origem, '--tremor': (d > 0.4 ? (d - 0.4) * 2.2 : 0).toFixed(2), '--atraso': `${(-k * 0.09).toFixed(2)}s` } as Vars}
+                    key={k}
+                    className={s.tranca}
+                    style={{ '--pivo': origem, '--atraso': `${(t.atraso - d * ATRASO_PONTA).toFixed(3)}s` } as Vars}
                   >
-                    {imagem(`trc-${i}-${k}`)}
+                    <g
+                      className={s.trancaPonta}
+                      style={{ '--pivo': origem, '--tremor': (d > 0.5 ? (d - 0.5) * 2.4 : 0).toFixed(2), '--atraso': `${(-k * 0.07).toFixed(2)}s` } as Vars}
+                    >
+                      {imagem(`trc-${i}-${k}`)}
+                    </g>
                   </g>
-                </g>
-              )
-            })}
+                )
+              })}
+            </g>
+            {/* cabeça parada por cima */}
+            {imagem(`trc-${i}-cabeca`)}
           </g>
         )
       })}
