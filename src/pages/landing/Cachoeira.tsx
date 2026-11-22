@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import cachoeira from '../../assets/cachoeira-guache.webp'
 import { criarAleatorio } from '../../lib/aleatorio'
+import { Banhistas } from './Banhistas'
 import s from './Cachoeira.module.css'
 
 // Coordenadas no espaço da pintura (1200x675).
@@ -198,6 +199,7 @@ export function Cachoeira() {
             </g>
           ))}
         </svg>
+        <Banhistas className={s.banhistas} />
       </div>
     </div>
   )

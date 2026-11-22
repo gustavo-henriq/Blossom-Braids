@@ -1,22 +1,24 @@
-/* Faixa de 188px; a pintura (16:9) cobre a largura e fica centralizada na vertical. */
+/* Faixa de 280px; a pintura (16:9) cobre a faixa inteira, centralizada nos dois eixos. */
 .faixa {
   position: relative;
-  height: 188px;
+  height: 280px;
   overflow: hidden;
   background: var(--teal);
 }
 
 .quadro {
   position: absolute;
-  left: 0;
+  left: 50%;
   top: 50%;
-  width: 100%;
+  width: max(100%, 280px * 1200 / 675);
   aspect-ratio: 1200 / 675;
-  transform: translateY(-50%);
+  /* levemente para a direita, para as mulheres na pedra da esquerda não ficarem cortadas */
+  transform: translate(calc(-50% + 16px), -50%);
 }
 
 .quadro img,
-.animacao {
+.animacao,
+.banhistas {
   position: absolute;
   inset: 0;
   width: 100%;
