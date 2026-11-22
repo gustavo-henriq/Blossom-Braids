@@ -94,6 +94,32 @@
   }
 }
 
+.passaro {
+  animation: voar var(--duracao) linear var(--atraso) infinite;
+}
+
+@keyframes voar {
+  from {
+    transform: translateX(-140px);
+  }
+  to {
+    transform: translateX(1340px);
+  }
+}
+
+.passaroOnda {
+  animation: planar 1.7s ease-in-out var(--atraso) infinite alternate;
+}
+
+@keyframes planar {
+  from {
+    transform: translateY(-9px);
+  }
+  to {
+    transform: translateY(9px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animacao {
     display: none;

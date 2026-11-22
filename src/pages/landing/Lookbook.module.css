@@ -59,9 +59,34 @@
 }
 
 .foto img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transform-origin: 50% 165%;
+}
+
+/* Troca da foto: a atual cai para o lado em arco e a nova entra pelo outro lado. */
+.fotoSai {
+  z-index: 1;
+  animation: fotoSair 0.6s cubic-bezier(0.55, 0, 0.45, 1) forwards;
+}
+
+.fotoEntra {
+  animation: fotoEntrar 0.6s cubic-bezier(0.55, 0, 0.45, 1) both;
+}
+
+@keyframes fotoSair {
+  to {
+    transform: rotate(calc(var(--dir) * -34deg));
+  }
+}
+
+@keyframes fotoEntrar {
+  from {
+    transform: rotate(calc(var(--dir) * 34deg));
+  }
 }
 
 .estrela {
@@ -87,64 +112,72 @@
   font-variant-numeric: tabular-nums;
 }
 
-.miniaturas {
-  margin-top: 14px;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.mini {
-  width: 52px;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  background: transparent;
-  border: 0;
-}
-
-.miniMoldura {
-  width: 52px;
-  height: 52px;
-  border: 2px solid transparent;
-  border-radius: 14px;
+.roda {
+  position: relative;
+  height: 196px;
+  margin: 22px calc(-1 * var(--margem)) 0;
   overflow: hidden;
-  background: var(--papel-2);
+  border-bottom: 2px solid var(--tinta);
+  touch-action: pan-y;
 }
 
-.miniMoldura img {
+.disco {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 474px;
+  height: 474px;
+  transition: transform 0.6s cubic-bezier(0.55, 0, 0.45, 1);
+  will-change: transform;
+}
+
+.discoDesenho {
+  position: absolute;
+  inset: 0;
+  max-width: none;
+}
+
+.tranca {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 66px;
+  height: 66px;
+  margin: -33px 0 0 -33px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+
+.trancaFoto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 2px solid var(--tinta);
+  border-radius: 50%;
+  background: var(--papel-2);
+  transform: scale(0.84);
+  transition: transform 0.45s cubic-bezier(0.55, 0, 0.45, 1), border-width 0.2s;
+}
+
+.trancaFoto img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.65;
 }
 
-.miniNome {
-  width: 100%;
-  font-size: 10px;
-  line-height: 1.2;
-  font-weight: 500;
-  color: rgba(255, 247, 234, 0.75);
-  text-align: center;
-  white-space: nowrap;
+.tranca[aria-pressed='true'] .trancaFoto {
+  transform: scale(1.14);
+  border-width: 3px;
 }
 
-.mini[aria-pressed='true'] .miniMoldura {
-  border-color: var(--amarelo);
-}
-
-.mini[aria-pressed='true'] img {
-  opacity: 1;
-}
-
-.mini[aria-pressed='true'] .miniNome {
-  font-weight: 700;
-  color: var(--papel);
+.tranca:focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: 4px;
 }
 
 .cta {
-  margin-top: 16px;
+  margin-top: 18px;
 }

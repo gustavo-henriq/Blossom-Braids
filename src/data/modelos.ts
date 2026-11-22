@@ -15,9 +15,9 @@ export interface Modelo {
   foto: string
   /** Faixa de duração mostrada no lookbook. */
   faixa: string
-  /** Horas da versão base (grossa + ombro). */
+  /** Duração estimada, em horas. */
   horasBase: number
-  /** Preço da versão base (grossa + ombro), em reais. */
+  /** Preço da versão base (jumbo + ombro), em reais. */
   precoBase: number
   unissex: boolean
 }
@@ -32,23 +32,22 @@ export const MODELOS: readonly Modelo[] = [
   { id: 'masculinas', nome: 'Tranças masculinas', nomeCurto: 'Masc', inicial: 'T', foto: masculinas, faixa: '1–2h', horasBase: 1, precoBase: 80, unissex: false },
 ]
 
-export type EspessuraId = 'grossa' | 'media' | 'fina'
+export type MaterialId = 'jumbo' | 'organico' | 'proprio'
 
-export interface Espessura {
-  id: EspessuraId
+export interface Material {
+  id: MaterialId
   rotulo: string
+  /** Como aparece no resumo e na mensagem do WhatsApp. */
   minusculo: string
-  /** Lado da grade de repartições desenhada no tile (2 = 2x2). */
-  grade: 2 | 3 | 5
   precoExtra: number
-  horasExtra: number
   delta: string
 }
 
-export const ESPESSURAS: readonly Espessura[] = [
-  { id: 'grossa', rotulo: 'Grossa', minusculo: 'grossa', grade: 2, precoExtra: 0, horasExtra: 0, delta: 'base' },
-  { id: 'media', rotulo: 'Média', minusculo: 'média', grade: 3, precoExtra: 20, horasExtra: 1, delta: '+1h · +R$20' },
-  { id: 'fina', rotulo: 'Fina', minusculo: 'fina', grade: 5, precoExtra: 60, horasExtra: 2, delta: '+2h · +R$60' },
+// PROVISÓRIO: opções e valores de material a confirmar com a Thamy.
+export const MATERIAIS: readonly Material[] = [
+  { id: 'jumbo', rotulo: 'Jumbo', minusculo: 'jumbo', precoExtra: 0, delta: 'incluso' },
+  { id: 'organico', rotulo: 'Orgânico', minusculo: 'cabelo orgânico', precoExtra: 60, delta: '+R$60' },
+  { id: 'proprio', rotulo: 'Levo o meu', minusculo: 'cabelo próprio', precoExtra: -30, delta: '−R$30' },
 ]
 
 export type ComprimentoId = 'ombro' | 'cintura' | 'bumbum'
@@ -57,20 +56,20 @@ export interface Comprimento {
   id: ComprimentoId
   rotulo: string
   minusculo: string
-  /** Altura (no viewBox 44x46 da silhueta) onde a trança termina. */
+  /** Altura (no viewBox 40x56 da silhueta) onde a trança termina. */
   fimTrancaY: number
   precoExtra: number
   delta: string
 }
 
 export const COMPRIMENTOS: readonly Comprimento[] = [
-  { id: 'ombro', rotulo: 'Ombro', minusculo: 'ombro', fimTrancaY: 19, precoExtra: 0, delta: 'base' },
-  { id: 'cintura', rotulo: 'Cintura', minusculo: 'cintura', fimTrancaY: 29, precoExtra: 20, delta: '+R$20' },
-  { id: 'bumbum', rotulo: 'Bumbum', minusculo: 'bumbum', fimTrancaY: 40, precoExtra: 50, delta: '+R$50' },
+  { id: 'ombro', rotulo: 'Ombro', minusculo: 'ombro', fimTrancaY: 18, precoExtra: 0, delta: 'base' },
+  { id: 'cintura', rotulo: 'Cintura', minusculo: 'cintura', fimTrancaY: 31, precoExtra: 20, delta: '+R$20' },
+  { id: 'bumbum', rotulo: 'Bumbum', minusculo: 'bumbum', fimTrancaY: 44, precoExtra: 50, delta: '+R$50' },
 ]
 
-/** Pré-seleção ao abrir um modelo: grossa + ombro (o preço que abre = "a partir de"). */
-export const ESPESSURA_PADRAO: EspessuraId = 'grossa'
+/** Pré-seleção ao abrir um modelo: jumbo + ombro (o preço que abre = "a partir de"). */
+export const MATERIAL_PADRAO: MaterialId = 'jumbo'
 export const COMPRIMENTO_PADRAO: ComprimentoId = 'ombro'
 
 export function acharModelo(id: string | null | undefined): Modelo | undefined {

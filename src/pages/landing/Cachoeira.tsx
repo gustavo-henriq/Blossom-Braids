@@ -70,6 +70,20 @@ const ONDINHAS = Array.from({ length: 14 }, (_, i) => {
   }
 })
 
+
+// Pássaros atravessando da esquerda para a direita (o mesmo sentido do vento nas tranças).
+const ASA_CIMA = 'M-22,-9 C-14,-12 -6,-7 0,1 C6,-7 14,-12 22,-9 C14,-4 6,0 0,6 C-6,0 -14,-4 -22,-9 Z'
+const ASA_BAIXO = 'M-22,7 C-14,1 -6,-1 0,2 C6,-1 14,1 22,7 C14,5 6,5 0,6 C-6,5 -14,5 -22,7 Z'
+const PASSAROS = [
+  // bando de três
+  { y: 150, escala: 2.3, duracao: 11, atraso: -3, bater: 0.46, x: 0 },
+  { y: 118, escala: 1.9, duracao: 11, atraso: -3, bater: 0.52, x: -92 },
+  { y: 186, escala: 1.8, duracao: 11, atraso: -3, bater: 0.5, x: -128 },
+  // avulsos, mais longe
+  { y: 250, escala: 1.4, duracao: 14, atraso: -9, bater: 0.4, x: 0 },
+  { y: 96, escala: 1.25, duracao: 16, atraso: -1, bater: 0.38, x: 0 },
+]
+
 type Vars = CSSProperties & Record<`--${string}`, string | number>
 
 export function Cachoeira() {
@@ -158,6 +172,30 @@ export function Cachoeira() {
               strokeLinecap="round"
               style={{ '--atraso': `${o.atraso}s`, '--duracao': `${o.duracao}s`, '--deriva': `${o.deriva}px` } as Vars}
             />
+          ))}
+          {/* Pássaros */}
+          {PASSAROS.map((p, i) => (
+            <g
+              key={`p${i}`}
+              className={s.passaro}
+              style={{ '--duracao': `${p.duracao}s`, '--atraso': `${p.atraso}s` } as Vars}
+            >
+              <g className={s.passaroOnda} style={{ '--atraso': `${i * -0.7}s` } as Vars}>
+                <g transform={`translate(${p.x} ${p.y}) scale(${p.escala})`}>
+                  <path d={ASA_CIMA} fill="#fff7ea" stroke="#2a160e" strokeWidth={2} strokeLinejoin="round">
+                    <animate
+                      attributeName="d"
+                      values={`${ASA_CIMA};${ASA_BAIXO};${ASA_CIMA}`}
+                      dur={`${p.bater}s`}
+                      begin={`${(i * 0.13).toFixed(2)}s`}
+                      repeatCount="indefinite"
+                      calcMode="spline"
+                      keySplines="0.45 0 0.55 1; 0.45 0 0.55 1"
+                    />
+                  </path>
+                </g>
+              </g>
+            </g>
           ))}
         </svg>
       </div>

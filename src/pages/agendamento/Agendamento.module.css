@@ -17,6 +17,9 @@
 }
 
 .voltar {
+  background: none;
+  border: 0;
+  padding: 0;
   font-size: 14px;
   font-weight: 700;
   color: var(--tinta);
@@ -52,21 +55,6 @@
   position: relative;
   list-style: none;
   border-top: 1px solid rgba(255, 247, 234, 0.2);
-}
-
-.lista::after {
-  content: '';
-  position: absolute;
-  inset: -6px -8px;
-  border: 2px solid var(--papel);
-  border-radius: 18px;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-
-.listaDestaque::after {
-  opacity: 1;
 }
 
 .item {
@@ -186,28 +174,9 @@
   outline-color: var(--amarelo);
 }
 
-.grade {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  padding: 2px;
-  border: 1.5px solid var(--tinta);
-  border-radius: 5px;
-  background: var(--fundo-tile);
-}
-
-.gradeCelula {
-  background: var(--tinta-2);
-  border-radius: 1px;
-}
-
-.tile[aria-pressed='true'] .gradeCelula {
-  background: var(--tinta);
-}
-
-.silhueta {
-  width: 36px;
-  height: 38px;
+.icone {
+  width: 32px;
+  height: 42px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -271,29 +240,6 @@
   border-radius: 20px;
   padding: 14px 12px 12px;
   transition: opacity 0.15s ease;
-}
-
-.travado {
-  opacity: 0.35;
-  pointer-events: none;
-  user-select: none;
-}
-
-.calTrava {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 2;
-  background: var(--papel);
-  border: 2px solid var(--tinta);
-  border-radius: 999px;
-  padding: 12px 20px;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--tinta);
-  white-space: nowrap;
 }
 
 .avisoLotado {
@@ -626,22 +572,6 @@
   border-top: 1px solid rgba(42, 22, 14, 0.18);
 }
 
-.resumo {
-  margin-bottom: 14px;
-}
-
-.resumoLinha {
-  font-size: 20px;
-  line-height: 24px;
-}
-
-.resumoMeta {
-  margin-top: 4px;
-  font-size: 13px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
 .nota {
   margin-top: 10px;
   text-align: center;
@@ -654,4 +584,99 @@
   text-align: center;
   font-size: 11px;
   color: var(--tinta-2);
+}
+
+/* ---------- Etapas ---------- */
+.etapa {
+  display: inline-block;
+  margin-bottom: 8px;
+  background: var(--amarelo);
+  color: var(--tinta);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 1.32px;
+  text-transform: uppercase;
+}
+
+.etapaClara {
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.dica {
+  text-align: center;
+  font-size: 13px;
+  color: rgba(255, 247, 234, 0.75);
+}
+
+/* Cartão da trança escolhida (etapa 2) */
+.cartaoTranca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 10px 12px 10px 10px;
+  background: var(--teal);
+  color: var(--papel);
+  border: 2px solid var(--tinta);
+  border-radius: 18px;
+}
+
+.cartaoFoto {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid var(--amarelo);
+  overflow: hidden;
+  background: var(--papel-2);
+}
+
+.cartaoFoto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cartaoTexto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cartaoNome {
+  font-size: 19px;
+  line-height: 22px;
+}
+
+.cartaoDetalhes {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgba(255, 247, 234, 0.8);
+}
+
+.cartaoValor {
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cartaoTrocar {
+  flex-shrink: 0;
+  background: var(--amarelo);
+  color: var(--tinta);
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cartaoTrocar:focus-visible {
+  outline-color: var(--amarelo);
 }
