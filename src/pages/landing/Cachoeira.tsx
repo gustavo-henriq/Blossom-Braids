@@ -10,37 +10,48 @@ const QUEDA = 'M470,63 L726,79 L790,180 L815,300 L832,425 L560,425 L540,408 L472
 const TOPO = 63
 const FUNDO = 425
 
-interface Risco {
-  x: number
-  y: number
-  comprimento: number
+interface Fio {
+  d: string
   largura: number
   cor: string
   opacidade: number
+  traco: number // tamanho do traço de luz, em % do fio
+  duracao: number
+  atraso: number
 }
 
-/** Pinceladas verticais de um "ladrilho" de altura `tile`, repetido para a queda ficar contínua. */
-function gerarRiscos(semente: number, quantidade: number, tile: number, larguras: [number, number], cores: readonly string[]) {
+/**
+ * Caminho de um fio d'água na posição `u` (0 = borda esquerda, 1 = direita): sai da borda de cima,
+ * dobra por cima dela e desce abrindo em leque, como na pintura (embaixo a queda é mais larga à direita).
+ */
+function caminhoDoFio(u: number) {
+  const xTopo = 470 + u * 256
+  const yTopo = TOPO - 8 + u * 16
+  const xBase = 474 + u * 358
+  const inclinacao = (xBase - xTopo) / (FUNDO - yTopo)
+  const yDobra = yTopo + 46
+  const xDobra = xTopo + inclinacao * 46 + 3
+  return `M${xTopo.toFixed(1)},${yTopo.toFixed(1)} C${(xTopo + 5).toFixed(1)},${(yTopo + 6).toFixed(1)} ${(xDobra - 1).toFixed(1)},${(yDobra - 26).toFixed(1)} ${xDobra.toFixed(1)},${yDobra.toFixed(1)} L${(xBase + 2).toFixed(1)},${(FUNDO + 12).toFixed(1)}`
+}
+
+function gerarFios(semente: number, quantidade: number, larguras: [number, number], duracoes: [number, number], cores: readonly string[]) {
   const r = criarAleatorio(semente)
-  const riscos: Risco[] = []
-  for (let i = 0; i < quantidade; i++) {
-    riscos.push({
-      x: r.entre(472, 830),
-      y: r.entre(0, tile),
-      comprimento: r.entre(28, 96),
-      largura: r.entre(larguras[0], larguras[1]),
-      cor: r.escolher(cores),
-      opacidade: r.entre(0.45, 0.95),
-    })
-  }
-  return riscos
+  return Array.from({ length: quantidade }, (_, i): Fio => ({
+    d: caminhoDoFio(Math.min(1, Math.max(0, (i + r.entre(-0.4, 0.4)) / (quantidade - 1)))),
+    largura: r.entre(larguras[0], larguras[1]),
+    cor: r.escolher(cores),
+    opacidade: r.entre(0.5, 0.95),
+    traco: r.entre(14, 30),
+    duracao: r.entre(duracoes[0], duracoes[1]),
+    atraso: -r.entre(0, duracoes[1]),
+  }))
 }
 
 const CAMADAS = [
-  // fundo: mais lenta, mais larga, mais transparente
-  { tile: 300, duracao: 1.9, opacidade: 0.55, riscos: gerarRiscos(7, 70, 300, [5, 11], ['#a3cdc8', '#f9eacd', '#aad4ce']) },
-  // frente: rápida e fina
-  { tile: 240, duracao: 1.05, opacidade: 0.85, riscos: gerarRiscos(21, 85, 240, [2, 5], ['#faebcc', '#f9eacd', '#d0e2d5']) },
+  // fundo: fios largos, lentos e mais transparentes
+  { opacidade: 0.5, fios: [...gerarFios(7, 34, [6, 12], [1.9, 2.6], ['#a3cdc8', '#f9eacd', '#aad4ce']), ...gerarFios(8, 34, [6, 12], [1.9, 2.6], ['#a3cdc8', '#f9eacd', '#aad4ce'])] },
+  // frente: fios finos e rápidos
+  { opacidade: 0.85, fios: [...gerarFios(21, 40, [2, 5], [1.1, 1.6], ['#faebcc', '#f9eacd', '#d0e2d5']), ...gerarFios(22, 40, [2, 5], [1.1, 1.6], ['#faebcc', '#f9eacd', '#d0e2d5'])] },
 ]
 
 const r = criarAleatorio(99)
@@ -109,38 +120,25 @@ export function Cachoeira() {
             </clipPath>
           </defs>
 
-          {/* Água caindo */}
-          <g clipPath="url(#cachoeira-queda)">
-            {CAMADAS.map((c, ci) => {
-              const copias = Math.ceil((FUNDO - TOPO) / c.tile) + 2
-              return (
-                <g
-                  key={ci}
-                  className={s.queda}
-                  opacity={c.opacidade}
-                  style={{ '--tile': `${c.tile}px`, '--duracao': `${c.duracao}s` } as Vars}
-                >
-                  {Array.from({ length: copias }, (_, k) =>
-                    c.riscos.map((rc, i) => {
-                      const y = TOPO - c.tile + k * c.tile + rc.y
-                      return (
-                        <line
-                          key={`${k}-${i}`}
-                          x1={rc.x}
-                          x2={rc.x + rc.comprimento * 0.04}
-                          y1={y}
-                          y2={y + rc.comprimento}
-                          stroke={rc.cor}
-                          strokeOpacity={rc.opacidade}
-                          strokeWidth={rc.largura}
-                          strokeLinecap="round"
-                        />
-                      )
-                    }),
-                  )}
-                </g>
-              )
-            })}
+          {/* Água caindo: traços de luz descendo pelos fios, devagar na dobra e acelerando na queda */}
+          <g clipPath="url(#cachoeira-queda)" fill="none" strokeLinecap="round">
+            {CAMADAS.map((c, ci) => (
+              <g key={ci} opacity={c.opacidade}>
+                {c.fios.map((f, i) => (
+                  <path
+                    key={i}
+                    className={s.fio}
+                    d={f.d}
+                    pathLength={100}
+                    stroke={f.cor}
+                    strokeOpacity={f.opacidade}
+                    strokeWidth={f.largura}
+                    strokeDasharray={`${f.traco.toFixed(1)} 200`}
+                    style={{ '--traco': f.traco.toFixed(1), '--duracao': `${f.duracao.toFixed(2)}s`, '--atraso': `${f.atraso.toFixed(2)}s` } as Vars}
+                  />
+                ))}
+              </g>
+            ))}
           </g>
 
           {/* Respingos subindo do pé da queda */}
