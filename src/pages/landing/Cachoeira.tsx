@@ -85,10 +85,11 @@ const ONDINHAS = Array.from({ length: 14 }, (_, i) => {
 
 
 // Pássaros atravessando da esquerda para a direita (o mesmo sentido do vento nas tranças).
+// Chapados, sem contorno, num creme um pouco mais quente que a espuma — como o resto da pintura em guache.
 // Ciclo de voo: três batidas de asa (sobe um pouco), depois plana de asas abertas (desce devagar, inclina).
-const ASA_CIMA = 'M-22,-9 C-14,-12 -6,-7 0,1 C6,-7 14,-12 22,-9 C14,-4 6,0 0,6 C-6,0 -14,-4 -22,-9 Z'
-const ASA_BAIXO = 'M-22,7 C-14,1 -6,-1 0,2 C6,-1 14,1 22,7 C14,5 6,5 0,6 C-6,5 -14,5 -22,7 Z'
-const ASA_PLANA = 'M-22,-3 C-14,-6 -6,-5 0,1 C6,-5 14,-6 22,-3 C14,-1 6,2 0,6 C-6,2 -14,-1 -22,-3 Z'
+const ASA_CIMA = 'M-22,-10 C-14,-11 -6,-6 0,0 C6,-6 14,-11 22,-10 C14,-7 6,-3 0,3 C-6,-3 -14,-7 -22,-10 Z'
+const ASA_BAIXO = 'M-21,8 C-14,3 -6,-1 0,0 C6,-1 14,3 21,8 C14,6 6,2 0,3 C-6,2 -14,6 -21,8 Z'
+const ASA_PLANA = 'M-23,-3 C-15,-6 -6,-4 0,0 C6,-4 15,-6 23,-3 C15,-2 6,1 0,3 C-6,1 -15,-2 -23,-3 Z'
 const ASAS = [ASA_CIMA, ASA_BAIXO, ASA_CIMA, ASA_BAIXO, ASA_CIMA, ASA_BAIXO, ASA_PLANA, ASA_PLANA, ASA_CIMA].join(';')
 const ASAS_TEMPOS = '0;0.1;0.2;0.3;0.4;0.5;0.57;0.9;1'
 const SUAVE = Array.from({ length: 8 }, () => '0.45 0 0.55 1').join('; ')
@@ -194,7 +195,7 @@ export function Cachoeira() {
                 style={{ '--deriva': `${p.deriva}s`, '--amp': `${p.amp}px`, '--atraso': `${i * -1.3}s` } as Vars}
               >
                 <g transform={`translate(${p.x} ${p.y}) scale(${p.escala})`}>
-                  <path d={ASA_CIMA} fill="#fff7ea" stroke="#2a160e" strokeWidth={2} strokeLinejoin="round">
+                  <path d={ASA_CIMA} fill="#f1deb8">
                     <animate
                       attributeName="d"
                       values={ASAS}
