@@ -20,7 +20,7 @@ export function Hero() {
         height={1490}
         fetchPriority="high"
       />
-      <h1 className={`${s.titulo} fraunces`}>Deixe sua trança florescer</h1>
+      <h1 className={`${s.titulo} fraunces`}>Floresça sua trança</h1>
       <p className={s.texto}>Tranças em Olinda. Escolha o modelo e o melhor dia: a Thamy confirma pelo WhatsApp.</p>
       <a
         href="#exemplos"
