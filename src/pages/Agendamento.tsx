@@ -17,7 +17,7 @@ import {
   mesesNavegaveis,
   montarGradeMes,
 } from '../data/agenda'
-import { MODELOS, acharModelo, modeloPorId, opcaoPadrao, precoMinimo, type ModeloId } from '../data/modelos'
+import { IDS_GRUPOS, MODELOS, acharModelo, modeloPorId, opcaoPadrao, precoMinimo, type ModeloId } from '../data/modelos'
 import { calcularOrcamento } from '../lib/preco'
 import { depoisDoRender, rolarAte, rolarOSuficiente } from '../lib/rolagem'
 import { enviarPedido } from '../lib/whatsapp'
@@ -39,6 +39,10 @@ export function Agendamento() {
   const modeloAtual = modeloUrl ? modeloPorId(modeloUrl) : null
   const opcao = modeloAtual?.opcoes.find((o) => o.id === params.get('opcao'))?.id ?? (modeloAtual ? opcaoPadrao(modeloAtual).id : null)
   const adicionais = (params.get('extras') ?? '').split(',').filter((id) => modeloAtual?.adicionais?.some((a) => a.id === id))
+  const grupos: Record<string, string> = {}
+  for (const g of modeloAtual?.grupos ?? []) {
+    grupos[g.id] = g.opcoes.find((o) => o.id === params.get(g.id))?.id ?? g.opcoes[0]!.id
+  }
   const etapa = params.get('etapa') === 'horario' && modeloUrl ? 2 : 1
 
   const [aberto, setAberto] = useState<ModeloId | null>(modeloUrl)
@@ -89,13 +93,14 @@ export function Agendamento() {
           aberto={aberto}
           opcao={opcao}
           adicionais={adicionais}
+          grupos={grupos}
           alternar={(id) => {
             if (aberto === id) {
               setAberto(null)
               return
             }
             setAberto(id)
-            escolher({ modelo: id, opcao: opcaoPadrao(modeloPorId(id)).id, extras: '' })
+            escolher({ modelo: id, opcao: opcaoPadrao(modeloPorId(id)).id, extras: '', ...Object.fromEntries(IDS_GRUPOS.map((g) => [g, ''])) })
           }}
           escolher={(m) => escolher(m)}
           avancar={() => irParaEtapa(2)}
@@ -105,6 +110,7 @@ export function Agendamento() {
           modeloId={modeloUrl!}
           opcao={opcao}
           adicionais={adicionais}
+          grupos={grupos}
           trocar={() => irParaEtapa(1)}
         />
       )}
@@ -123,13 +129,14 @@ interface EtapaTrancaProps {
   aberto: ModeloId | null
   opcao: string | null
   adicionais: readonly string[]
+  grupos: Readonly<Record<string, string>>
   alternar: (id: ModeloId) => void
   escolher: (mudancas: Record<string, string>) => void
   avancar: () => void
 }
 
-function EtapaTranca({ selecionado, aberto, opcao, adicionais, alternar, escolher, avancar }: EtapaTrancaProps) {
-  const orcamento = selecionado ? calcularOrcamento({ modeloId: selecionado, opcaoId: opcao, adicionais }) : null
+function EtapaTranca({ selecionado, aberto, opcao, adicionais, grupos, alternar, escolher, avancar }: EtapaTrancaProps) {
+  const orcamento = selecionado ? calcularOrcamento({ modeloId: selecionado, opcaoId: opcao, adicionais, grupos }) : null
 
   return (
     <section className={s.feche} aria-labelledby="feche-titulo">
@@ -191,6 +198,29 @@ function EtapaTranca({ selecionado, aberto, opcao, adicionais, alternar, escolhe
                       ))}
                     </div>
                   </div>
+                  {m.grupos?.map((g) => (
+                    <div className={s.controle} key={g.id}>
+                      <p className={s.rotuloControle} id={`${painelId}-${g.id}`}>
+                        {g.rotulo}
+                      </p>
+                      <div className={s.opcoes} role="group" aria-labelledby={`${painelId}-${g.id}`}>
+                        {g.opcoes.map((op) => (
+                          <button
+                            key={op.id}
+                            type="button"
+                            className={s.tile}
+                            aria-pressed={grupos[g.id] === op.id}
+                            onClick={() => escolher({ modelo: m.id, [g.id]: op.id })}
+                          >
+                            <span className={s.opcaoNome}>{op.rotulo}</span>
+                            <span className={s.opcaoDelta}>
+                              {op.precoFixo != null ? `R$ ${op.precoFixo}` : op.delta ? `+R$ ${op.delta}` : 'incluso'}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
                   {m.adicionais && (
                     <div className={s.controle}>
                       <p className={s.rotuloControle} id={`${painelId}-extra`}>
@@ -261,10 +291,11 @@ interface EtapaHorarioProps {
   modeloId: ModeloId
   opcao: string | null
   adicionais: readonly string[]
+  grupos: Readonly<Record<string, string>>
   trocar: () => void
 }
 
-function EtapaHorario({ modeloId, opcao, adicionais, trocar }: EtapaHorarioProps) {
+function EtapaHorario({ modeloId, opcao, adicionais, grupos, trocar }: EtapaHorarioProps) {
   const [hoje] = useState(hojeIso)
   const meses = useMemo(() => mesesNavegaveis(hoje), [hoje])
   const [mesIdx, setMesIdx] = useState(0)
@@ -282,7 +313,7 @@ function EtapaHorario({ modeloId, opcao, adicionais, trocar }: EtapaHorarioProps
   useEffect(() => () => window.clearTimeout(timerAviso.current), [])
 
   const modelo = modeloPorId(modeloId)
-  const orcamento = calcularOrcamento({ modeloId, opcaoId: opcao, adicionais })
+  const orcamento = calcularOrcamento({ modeloId, opcaoId: opcao, adicionais, grupos })
   const duracao = orcamento.horasTotal
   const mes = meses[mesIdx]!
   const grade = montarGradeMes(mes.ano, mes.mes0, duracao, hoje)

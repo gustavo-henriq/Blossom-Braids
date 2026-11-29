@@ -40,6 +40,24 @@ export interface Adicional {
   preco: number
 }
 
+/** Opção de um grupo de escolha única (ex.: cachos). A primeira do grupo é a padrão. */
+export interface OpcaoGrupo {
+  id: string
+  rotulo: string
+  minusculo: string
+  /** Quanto soma ao valor da opção principal. */
+  delta?: number
+  /** Fecha o valor nisso, ignorando o resto (ex.: cliente leva todo o material). */
+  precoFixo?: number
+}
+
+/** Grupo de escolha única que se combina com a opção principal (ex.: comprimento + cachos). */
+export interface Grupo {
+  id: string
+  rotulo: string
+  opcoes: readonly OpcaoGrupo[]
+}
+
 export interface Modelo {
   id: ModeloId
   nome: string
@@ -53,6 +71,7 @@ export interface Modelo {
   rotuloOpcoes: string
   opcoes: readonly Opcao[]
   adicionais?: readonly Adicional[]
+  grupos?: readonly Grupo[]
 }
 
 const CHANEL = 14
@@ -60,7 +79,30 @@ const OMBRO = 18
 const LONG_BOB = 24
 const CINTURA = 31
 
-const seuMaterial = (preco: number): Opcao => ({ id: 'material-cliente', rotulo: 'Levo o material', minusculo: 'material da cliente', preco })
+// PROVISÓRIO: a Thamy passou "com poucos/muitos cachos" como valor fechado, sem dizer o comprimento.
+// Aqui os cachos somam a diferença sobre a cintura e combinam com qualquer comprimento; confirmar com ela.
+const cachos = (poucos: number, muitos: number): Grupo => ({
+  id: 'cachos',
+  rotulo: 'Cachos',
+  opcoes: [
+    { id: 'sem', rotulo: 'Sem cachos', minusculo: 'sem cachos' },
+    { id: 'poucos', rotulo: 'Poucos cachos', minusculo: 'com poucos cachos', delta: poucos },
+    { id: 'muitos', rotulo: 'Muitos cachos', minusculo: 'com muitos cachos', delta: muitos },
+  ],
+})
+
+/** Com todo o material da cliente o valor fecha num preço só. */
+const material = (precoFixo: number): Grupo => ({
+  id: 'material',
+  rotulo: 'Material',
+  opcoes: [
+    { id: 'incluso', rotulo: 'Da Thamy', minusculo: 'material incluso' },
+    { id: 'cliente', rotulo: 'Levo o material', minusculo: 'material da cliente', precoFixo },
+  ],
+})
+
+/** Ids de todos os grupos (para limpar a URL ao trocar de modelo). */
+export const IDS_GRUPOS = ['cachos', 'material'] as const
 
 // Valores passados pela Thamy (nov/2026). Durações ainda provisórias.
 export const MODELOS: readonly Modelo[] = [
@@ -71,15 +113,13 @@ export const MODELOS: readonly Modelo[] = [
     foto: knotless,
     faixa: '5–6h',
     horas: 5,
-    rotuloOpcoes: 'Comprimento e cachos',
+    rotuloOpcoes: 'Comprimento',
     opcoes: [
       { id: 'chanel', rotulo: 'Chanel', minusculo: 'chanel', preco: 200, fimTrancaY: CHANEL },
       { id: 'long-bob', rotulo: 'Long bob', minusculo: 'long bob', preco: 215, fimTrancaY: LONG_BOB },
       { id: 'cintura', rotulo: 'Cintura', minusculo: 'cintura', preco: 225, fimTrancaY: CINTURA },
-      { id: 'poucos-cachos', rotulo: 'Poucos cachos', minusculo: 'com poucos cachos', preco: 250 },
-      { id: 'muitos-cachos', rotulo: 'Muitos cachos', minusculo: 'com muitos cachos', preco: 280 },
-      seuMaterial(150),
     ],
+    grupos: [cachos(25, 55), material(150)],
   },
   {
     id: 'box-braids',
@@ -88,15 +128,13 @@ export const MODELOS: readonly Modelo[] = [
     foto: boxBraids,
     faixa: '5–7h',
     horas: 5,
-    rotuloOpcoes: 'Comprimento e cachos',
+    rotuloOpcoes: 'Comprimento',
     opcoes: [
       { id: 'chanel', rotulo: 'Chanel', minusculo: 'chanel', preco: 215, fimTrancaY: CHANEL },
       { id: 'long-bob', rotulo: 'Long bob', minusculo: 'long bob', preco: 230, fimTrancaY: LONG_BOB },
       { id: 'cintura', rotulo: 'Cintura', minusculo: 'cintura', preco: 250, fimTrancaY: CINTURA },
-      { id: 'poucos-cachos', rotulo: 'Poucos cachos', minusculo: 'com poucos cachos', preco: 275 },
-      { id: 'muitos-cachos', rotulo: 'Muitos cachos', minusculo: 'com muitos cachos', preco: 290 },
-      seuMaterial(150),
     ],
+    grupos: [cachos(25, 40), material(150)],
   },
   {
     id: 'french-curls',
