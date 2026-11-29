@@ -46,6 +46,8 @@
   border: 2px solid var(--tinta);
   border-radius: 999px 999px 24px 24px;
   overflow: hidden;
+  /* As fotos em transição usam z-index; isolar mantém a estrela por cima o tempo todo. */
+  isolation: isolate;
   touch-action: pan-y;
   user-select: none;
 }
