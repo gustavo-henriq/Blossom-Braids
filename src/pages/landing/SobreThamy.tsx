@@ -31,8 +31,8 @@ export function SobreThamy() {
             Oi, eu sou a Thamy
           </h2>
           <p className={s.texto}>
-            Trancista em Olinda há 3 anos. Raiz leve, divisão limpa e acabamento feito pra durar na praia, na cachoeira
-            e no dia a dia.
+            Trancista há 6 anos, atendo em Amaro Branco - Olinda. Minha grande paixão é florescer sua beleza e meu maior
+            prazer é ver vocês se amando a cada nova trança!
           </p>
           <span className={s.selo}>OLINDA · PE · HORA MARCADA</span>
         </div>

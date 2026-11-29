@@ -41,10 +41,11 @@ const CICLO = 7.5 // s: período médio das ondas de vento
 const FREQ_RAIZ = 1.5
 const FREQ_PONTA = 2.6
 const AMORTECIMENTO = 0.42
-// Pose caída: para onde o meio do leque aponta sem vento (rad; π/2 = para baixo). O leque mantém
-// a abertura da pintura (fração abaixo): espremer as mechas apaga os vãos entre elas e borra.
+// Pose caída: a própria pose da pintura girada em volta da nuca, até o meio do leque apontar para
+// CAIDO (rad; π/2 = para baixo). Mesmo giro para todos os fios: a trança cai inteira, sem deformar.
 const CAIDO = Math.PI / 2 - 0.2
-const ABERTURA_CAIDA = 0.8
+// Leve curva extra da gravidade ao longo do fio (rad na ponta; negativo = endireita a ponta).
+const CURVA_CAIDA = -0.12
 // Turbulência (rad), mais forte na ponta.
 const TURBULENCIA = 0.2
 const TREMOR = 0.09
@@ -107,6 +108,7 @@ function montarMalha(img: HTMLImageElement, t: Tranca): Malha {
   const dados = ctx.getImageData(0, 0, t.w, t.h).data
   const [px, py] = t.pivo
   const [hx, hy, hr] = t.cabeca
+
 
   // pixels da trança fora da cabeça, em coordenadas polares a partir do pivô
   const polar: { r: number; a: number }[] = []
@@ -173,18 +175,17 @@ function montarMalha(img: HTMLImageElement, t: Tranca): Malha {
       caido: [],
       p: repouso.map((q): V => [q[0], q[1]]),
       v: repouso.map((): V => [0, 0]),
-      freq: 0.88 + 0.24 * r,
+      freq: 0.96 + 0.08 * r,
       fase: k * 1.37 + t.atraso * 5,
     }
   })
 
-  // Pose caída: a raiz sai da nuca na direção pintada e logo cai; o leque gira inteiro para baixo,
-  // cada fio com a mesma abertura relativa da pintura (as mechas continuam separadas).
+  // Pose caída: a da pintura girada inteira em volta da nuca (mesmo ângulo em todos os fios).
   const pontas = fios.map((f) => ang(f.repouso[0]!, f.repouso[PONTOS - 1]!))
   const meio = Math.atan2(pontas.reduce((s, a) => s + Math.sin(a), 0), pontas.reduce((s, a) => s + Math.cos(a), 0))
-  fios.forEach((f, k) => {
-    const alvo = CAIDO + embrulha(pontas[k]! - meio) * ABERTURA_CAIDA
-    f.caido = f.noVento.map((ai, i) => ai + embrulha(alvo - ai) * Math.min(1, 0.3 + i * 0.35))
+  const giro = embrulha(CAIDO - meio)
+  fios.forEach((f) => {
+    f.caido = f.noVento.map((ai, i) => ai + giro + CURVA_CAIDA * (i / (PONTOS - 2)))
   })
 
   const colunas = (FIOS - 1) * SUB_LEQUE + 1
@@ -245,12 +246,16 @@ function simular(m: Malha, t: number) {
     for (let i = 1; i < PONTOS; i++) {
       const d = i / (PONTOS - 1) // 0 = nuca, 1 = ponta
       // a rajada chega primeiro na trança da esquerda e em cada mecha num instante um pouco diferente
-      const tl = t - m.t.atraso - k * 0.045 - d * 0.1
+      // (mesmo tempo para todos os fios, para o leque girar inteiro; só a ponta atrasa)
+      const tl = t - m.t.atraso - k * 0.01 - d * 0.1
       const vento = ondaDeVento(tl)
-      const base = fio.caido[i - 1]! + embrulha(fio.noVento[i - 1]! - fio.caido[i - 1]!) * vento
+      const base = fio.noVento[i - 1]! + embrulha(fio.caido[i - 1]! - fio.noVento[i - 1]!) * (1 - vento)
+      // turbulência quase toda compartilhada pela trança, com um pouco de cada mecha
+      const sem = m.t.atraso * 5
       const turb =
-        TURBULENCIA * d ** 1.2 * (0.25 + 0.75 * vento) * ruido(tl * 1.4 * fio.freq, fio.fase + i * 0.21) +
-        TREMOR * d ** 2 * vento * Math.sin(2 * Math.PI * 2.8 * fio.freq * tl - i * 0.5 + fio.fase)
+        TURBULENCIA * d ** 1.2 * (0.25 + 0.75 * vento) *
+          (ruido(tl * 1.4, sem + i * 0.21) * 0.75 + ruido(tl * 1.4 * fio.freq, fio.fase + i * 0.21) * 0.25) +
+        TREMOR * d ** 2 * vento * Math.sin(2 * Math.PI * 2.8 * tl - i * 0.5 + sem + k * 0.35)
       const a = base + turb
       const ant = fio.p[i - 1]!
       const alvoX = ant[0] + fio.comprimento[i - 1]! * Math.cos(a)
@@ -300,8 +305,9 @@ varying vec2 vUv;
 void main() {
   vec4 cor = texture2D(uTex, vUv);
   vec2 repouso = uCaixa.xy + vUv * uCaixa.zw;
-  float cab = 1.0 - smoothstep(uCabeca.z - 1.0, uCabeca.z + 1.0, distance(repouso, uCabeca.xy));
-  float raiz = 1.0 - smoothstep(uRaiz.z - 1.0, uRaiz.z + 1.0, distance(repouso, uRaiz.xy));
+  // borda quase nítida: com transição larga, as duas metades ficam semitransparentes e sobra uma linha
+  float cab = 1.0 - smoothstep(uCabeca.z - 0.15, uCabeca.z + 0.15, distance(repouso, uCabeca.xy));
+  float raiz = 1.0 - smoothstep(uRaiz.z - 0.15, uRaiz.z + 0.15, distance(repouso, uRaiz.xy));
   float fixo = max(cab, raiz);
   gl_FragColor = cor * (uParado > 0.5 ? fixo : 1.0 - fixo);
 }`

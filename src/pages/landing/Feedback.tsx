@@ -39,9 +39,10 @@ export function Feedback() {
             “
           </span>
           <blockquote className={s.citacao}>
-            Entrei na água na mesma semana e as knotless continuaram intactas. Mão leve demais e acabamento impecável!
+            Passei 9 semanas com as tranças, sei que não é o tempo adequado mas elas ainda estavam INTACTAS!!! Realmente
+            eu só tirei pq a raiz cresceu mas o comprimento inteiro ainda estava perfeito!!!
           </blockquote>
-          <figcaption className={s.assinatura}>Camila R. · Knotless · Olinda</figcaption>
+          <figcaption className={s.assinatura}>Raissa B.</figcaption>
         </figure>
       </div>
     </section>
