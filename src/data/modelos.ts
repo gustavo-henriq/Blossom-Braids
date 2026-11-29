@@ -1,76 +1,224 @@
-import knotless from '../assets/lookbook-01-knotless.webp'
-import boxBraids from '../assets/lookbook-02-box-braids.webp'
-import nago from '../assets/lookbook-03-nago.webp'
-import ghana from '../assets/lookbook-04-ghana.webp'
-import gypsy from '../assets/lookbook-05-gypsy.webp'
-import masculinas from '../assets/lookbook-06-masculinas.webp'
+import knotless from '../assets/lookbook-knotless.webp'
+import boxBraids from '../assets/lookbook-box-braids.webp'
+import frenchCurls from '../assets/lookbook-french-curls.webp'
+import bohoCurls from '../assets/lookbook-boho-curls.webp'
+import fauxLocs from '../assets/lookbook-faux-locs.webp'
+import nagoMasculina from '../assets/lookbook-nago-masculina.webp'
+import ghana from '../assets/lookbook-ghana.webp'
+import lemonade from '../assets/lookbook-lemonade.webp'
+import fulani from '../assets/lookbook-fulani.webp'
+import bigBraids from '../assets/lookbook-big-braids.webp'
 
-export type ModeloId = 'knotless' | 'box-braids' | 'nago' | 'ghana' | 'gypsy' | 'masculinas'
+export type ModeloId =
+  | 'knotless'
+  | 'box-braids'
+  | 'french-curls'
+  | 'boho-curls'
+  | 'faux-locs'
+  | 'nago-masculina'
+  | 'ghana'
+  | 'lemonade'
+  | 'fulani'
+  | 'big-braids'
+
+/** Uma versão do modelo, com o valor fechado que a Thamy cobra. */
+export interface Opcao {
+  id: string
+  rotulo: string
+  /** Como aparece no resumo e na mensagem do WhatsApp. */
+  minusculo: string
+  preco: number
+  /** Opções de comprimento mostram a silhueta: altura (viewBox 40x56) onde a trança termina. */
+  fimTrancaY?: number
+}
+
+/** Algo que se soma à opção escolhida (ex.: tiara nagô). */
+export interface Adicional {
+  id: string
+  rotulo: string
+  minusculo: string
+  preco: number
+}
 
 export interface Modelo {
   id: ModeloId
   nome: string
   nomeCurto: string
-  inicial: string
   foto: string
-  /** Faixa de duração mostrada no lookbook. */
+  /** Faixa de duração mostrada no lookbook. PROVISÓRIO: a Thamy ainda vai confirmar. */
   faixa: string
-  /** Duração estimada, em horas. */
-  horasBase: number
-  /** Preço da versão base (jumbo + ombro), em reais. */
-  precoBase: number
-  unissex: boolean
+  /** Duração estimada, em horas (usada na agenda). PROVISÓRIO. */
+  horas: number
+  /** Título do grupo de opções no agendamento. */
+  rotuloOpcoes: string
+  opcoes: readonly Opcao[]
+  adicionais?: readonly Adicional[]
 }
 
-// Valores provisórios: a Thamy ainda vai confirmar preços e durações.
+const CHANEL = 14
+const OMBRO = 18
+const LONG_BOB = 24
+const CINTURA = 31
+
+const seuMaterial = (preco: number): Opcao => ({ id: 'material-cliente', rotulo: 'Levo o material', minusculo: 'material da cliente', preco })
+
+// Valores passados pela Thamy (nov/2026). Durações ainda provisórias.
 export const MODELOS: readonly Modelo[] = [
-  { id: 'knotless', nome: 'Knotless', nomeCurto: 'Knotless', inicial: 'K', foto: knotless, faixa: '5–6h', horasBase: 5, precoBase: 280, unissex: false },
-  { id: 'box-braids', nome: 'Box Braids', nomeCurto: 'Box', inicial: 'B', foto: boxBraids, faixa: '5–7h', horasBase: 5, precoBase: 260, unissex: false },
-  { id: 'nago', nome: 'Nagô desenhada', nomeCurto: 'Nagô', inicial: 'N', foto: nago, faixa: '2–3h', horasBase: 2, precoBase: 120, unissex: true },
-  { id: 'ghana', nome: 'Ghana Braids', nomeCurto: 'Ghana', inicial: 'G', foto: ghana, faixa: '3–4h', horasBase: 3, precoBase: 180, unissex: false },
-  { id: 'gypsy', nome: 'Gypsy Braids', nomeCurto: 'Gypsy', inicial: 'G', foto: gypsy, faixa: '6–8h', horasBase: 6, precoBase: 340, unissex: false },
-  { id: 'masculinas', nome: 'Tranças masculinas', nomeCurto: 'Masc', inicial: 'T', foto: masculinas, faixa: '1–2h', horasBase: 1, precoBase: 80, unissex: false },
+  {
+    id: 'knotless',
+    nome: 'Knotless Braids',
+    nomeCurto: 'Knotless',
+    foto: knotless,
+    faixa: '5–6h',
+    horas: 5,
+    rotuloOpcoes: 'Comprimento e cachos',
+    opcoes: [
+      { id: 'chanel', rotulo: 'Chanel', minusculo: 'chanel', preco: 200, fimTrancaY: CHANEL },
+      { id: 'long-bob', rotulo: 'Long bob', minusculo: 'long bob', preco: 215, fimTrancaY: LONG_BOB },
+      { id: 'cintura', rotulo: 'Cintura', minusculo: 'cintura', preco: 225, fimTrancaY: CINTURA },
+      { id: 'poucos-cachos', rotulo: 'Poucos cachos', minusculo: 'com poucos cachos', preco: 250 },
+      { id: 'muitos-cachos', rotulo: 'Muitos cachos', minusculo: 'com muitos cachos', preco: 280 },
+      seuMaterial(150),
+    ],
+  },
+  {
+    id: 'box-braids',
+    nome: 'Box Braids',
+    nomeCurto: 'Box',
+    foto: boxBraids,
+    faixa: '5–7h',
+    horas: 5,
+    rotuloOpcoes: 'Comprimento e cachos',
+    opcoes: [
+      { id: 'chanel', rotulo: 'Chanel', minusculo: 'chanel', preco: 215, fimTrancaY: CHANEL },
+      { id: 'long-bob', rotulo: 'Long bob', minusculo: 'long bob', preco: 230, fimTrancaY: LONG_BOB },
+      { id: 'cintura', rotulo: 'Cintura', minusculo: 'cintura', preco: 250, fimTrancaY: CINTURA },
+      { id: 'poucos-cachos', rotulo: 'Poucos cachos', minusculo: 'com poucos cachos', preco: 275 },
+      { id: 'muitos-cachos', rotulo: 'Muitos cachos', minusculo: 'com muitos cachos', preco: 290 },
+      seuMaterial(150),
+    ],
+  },
+  {
+    id: 'french-curls',
+    nome: 'French Curls',
+    nomeCurto: 'French',
+    foto: frenchCurls,
+    faixa: '6–7h',
+    horas: 6,
+    rotuloOpcoes: 'Comprimento',
+    opcoes: [
+      { id: 'ombro', rotulo: 'Ombro', minusculo: 'ombro', preco: 235, fimTrancaY: OMBRO },
+      { id: 'cintura', rotulo: 'Cintura', minusculo: 'cintura', preco: 265, fimTrancaY: CINTURA },
+    ],
+    adicionais: [{ id: 'tiara-nago', rotulo: 'Tiara nagô', minusculo: 'tiara nagô', preco: 20 }],
+  },
+  {
+    id: 'boho-curls',
+    nome: 'Boho Curls',
+    nomeCurto: 'Boho',
+    foto: bohoCurls,
+    faixa: '6–7h',
+    horas: 6,
+    rotuloOpcoes: 'Comprimento',
+    opcoes: [
+      { id: 'chanel', rotulo: 'Chanel', minusculo: 'chanel', preco: 230, fimTrancaY: CHANEL },
+      { id: 'cintura', rotulo: 'Cintura', minusculo: 'cintura', preco: 250, fimTrancaY: CINTURA },
+    ],
+  },
+  {
+    id: 'faux-locs',
+    nome: 'Faux Locs',
+    nomeCurto: 'Faux locs',
+    foto: fauxLocs,
+    faixa: '5–6h',
+    horas: 5,
+    rotuloOpcoes: 'Método',
+    opcoes: [
+      { id: 'individual', rotulo: 'Individual', minusculo: 'método individual (menos volume)', preco: 280 },
+      { id: 'crochet', rotulo: 'Crochet', minusculo: 'método crochet (mais volume)', preco: 300 },
+    ],
+  },
+  {
+    id: 'nago-masculina',
+    nome: 'Nagô masculina',
+    nomeCurto: 'Nagô masc.',
+    foto: nagoMasculina,
+    faixa: '1–2h',
+    horas: 1,
+    rotuloOpcoes: 'Estilo',
+    opcoes: [
+      { id: 'sem-desenho', rotulo: 'Sem desenho', minusculo: 'sem desenho', preco: 55 },
+      { id: 'com-desenho', rotulo: 'Com desenho', minusculo: 'com desenho', preco: 70 },
+      { id: 'com-jumbo', rotulo: 'Com jumbo', minusculo: 'com jumbo', preco: 80 },
+    ],
+  },
+  {
+    id: 'ghana',
+    nome: 'Ghana Braids',
+    nomeCurto: 'Ghana',
+    foto: ghana,
+    faixa: '3–4h',
+    horas: 3,
+    rotuloOpcoes: 'Estilo',
+    opcoes: [
+      { id: 'basica', rotulo: 'Básica', minusculo: 'básica', preco: 130 },
+      { id: 'desenhada', rotulo: 'Desenhada', minusculo: 'desenhada', preco: 150 },
+      { id: 'cacho-ponta', rotulo: 'Cacho na ponta', minusculo: 'com cacho na ponta', preco: 165 },
+      { id: 'cachos-comprimento', rotulo: 'Cachos no comprimento', minusculo: 'com cachos no comprimento', preco: 180 },
+    ],
+  },
+  {
+    id: 'lemonade',
+    nome: 'Lemonade Braids',
+    nomeCurto: 'Lemonade',
+    foto: lemonade,
+    faixa: '3–4h',
+    horas: 4,
+    rotuloOpcoes: 'Estilo',
+    opcoes: [
+      { id: 'basica', rotulo: 'Básica', minusculo: 'básica', preco: 150 },
+      { id: 'cacho-ponta', rotulo: 'Cachos na ponta', minusculo: 'com cachos na ponta', preco: 175 },
+      { id: 'cachos-comprimento', rotulo: 'Cachos no comprimento', minusculo: 'com cachos no comprimento', preco: 190 },
+    ],
+  },
+  {
+    id: 'fulani',
+    nome: 'Fulani Braids',
+    nomeCurto: 'Fulani',
+    foto: fulani,
+    faixa: '4–5h',
+    horas: 5,
+    rotuloOpcoes: 'Estilo (qualquer comprimento)',
+    opcoes: [
+      { id: 'sem-cachos', rotulo: 'Sem cachos', minusculo: 'sem cachos', preco: 230 },
+      { id: 'com-cachos', rotulo: 'Com cachos', minusculo: 'com cachos', preco: 280 },
+    ],
+  },
+  {
+    id: 'big-braids',
+    nome: 'Big Braids',
+    nomeCurto: 'Big',
+    foto: bigBraids,
+    faixa: '3–4h',
+    horas: 3,
+    rotuloOpcoes: 'Estilo',
+    opcoes: [
+      { id: 'basica', rotulo: 'Básica', minusculo: 'básica', preco: 195 },
+      { id: 'com-cachos', rotulo: 'Com cachos', minusculo: 'com cachos', preco: 220 },
+      { id: 'com-micangas', rotulo: 'Com miçangas', minusculo: 'com miçangas', preco: 235 },
+    ],
+  },
 ]
 
-export type MaterialId = 'jumbo' | 'organico' | 'proprio'
-
-export interface Material {
-  id: MaterialId
-  rotulo: string
-  /** Como aparece no resumo e na mensagem do WhatsApp. */
-  minusculo: string
-  precoExtra: number
-  delta: string
+/** Menor valor do modelo (o "a partir de"). */
+export function precoMinimo(m: Modelo): number {
+  return Math.min(...m.opcoes.map((o) => o.preco))
 }
 
-// PROVISÓRIO: opções e valores de material a confirmar com a Thamy.
-export const MATERIAIS: readonly Material[] = [
-  { id: 'jumbo', rotulo: 'Jumbo', minusculo: 'jumbo', precoExtra: 0, delta: 'incluso' },
-  { id: 'organico', rotulo: 'Orgânico', minusculo: 'cabelo orgânico', precoExtra: 60, delta: '+R$60' },
-  { id: 'proprio', rotulo: 'Levo o meu', minusculo: 'cabelo próprio', precoExtra: -30, delta: '−R$30' },
-]
-
-export type ComprimentoId = 'ombro' | 'cintura' | 'bumbum'
-
-export interface Comprimento {
-  id: ComprimentoId
-  rotulo: string
-  minusculo: string
-  /** Altura (no viewBox 40x56 da silhueta) onde a trança termina. */
-  fimTrancaY: number
-  precoExtra: number
-  delta: string
+/** Opção que abre selecionada: a primeira da lista. */
+export function opcaoPadrao(m: Modelo): Opcao {
+  return m.opcoes[0]!
 }
-
-export const COMPRIMENTOS: readonly Comprimento[] = [
-  { id: 'ombro', rotulo: 'Ombro', minusculo: 'ombro', fimTrancaY: 18, precoExtra: 0, delta: 'base' },
-  { id: 'cintura', rotulo: 'Cintura', minusculo: 'cintura', fimTrancaY: 31, precoExtra: 20, delta: '+R$20' },
-  { id: 'bumbum', rotulo: 'Bumbum', minusculo: 'bumbum', fimTrancaY: 44, precoExtra: 50, delta: '+R$50' },
-]
-
-/** Pré-seleção ao abrir um modelo: jumbo + ombro (o preço que abre = "a partir de"). */
-export const MATERIAL_PADRAO: MaterialId = 'jumbo'
-export const COMPRIMENTO_PADRAO: ComprimentoId = 'ombro'
 
 export function acharModelo(id: string | null | undefined): Modelo | undefined {
   return MODELOS.find((m) => m.id === id)

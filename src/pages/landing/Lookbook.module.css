@@ -112,17 +112,26 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* 10 modelos: a fileira rola para o lado (sem barra visível) e encosta nas bordas da tela. */
 .miniaturas {
-  margin-top: 14px;
+  margin: 14px calc(var(--margem) * -1) 0;
+  padding: 2px var(--margem) 4px;
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 6px;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.miniaturas::-webkit-scrollbar {
+  display: none;
 }
 
 .mini {
   width: 52px;
   flex-shrink: 0;
+  scroll-snap-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;

@@ -17,41 +17,28 @@ import {
   mesesNavegaveis,
   montarGradeMes,
 } from '../data/agenda'
-import {
-  COMPRIMENTOS,
-  COMPRIMENTO_PADRAO,
-  MATERIAIS,
-  MATERIAL_PADRAO,
-  MODELOS,
-  acharModelo,
-  modeloPorId,
-  type ComprimentoId,
-  type MaterialId,
-  type ModeloId,
-} from '../data/modelos'
+import { MODELOS, acharModelo, modeloPorId, opcaoPadrao, precoMinimo, type ModeloId } from '../data/modelos'
 import { calcularOrcamento } from '../lib/preco'
 import { depoisDoRender, rolarAte, rolarOSuficiente } from '../lib/rolagem'
 import { enviarPedido } from '../lib/whatsapp'
 import s from './agendamento/Agendamento.module.css'
-import { Hachura, IconeMaterial, Seta, SilhuetaComprimento } from './agendamento/Desenhos'
+import { Hachura, Seta, SilhuetaComprimento } from './agendamento/Desenhos'
 
 const DIAS_SEMANA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
 const pct = (horas: number) => `${((horas / (HORA_FECHA - HORA_ABRE)) * 100).toFixed(4)}%`
 
-function lerParam<T extends string>(valor: string | null, validos: readonly { id: T }[], padrao: T): T {
-  return validos.find((v) => v.id === valor)?.id ?? padrao
-}
 
 /**
  * Agendamento em duas etapas, guardadas na URL (o "voltar" do celular funciona):
- * 1. Sua trança: modelo, material e comprimento.
+ * 1. Sua trança: modelo, versão (com o valor fechado) e adicionais.
  * 2. Dia e horário: calendário, horários, nome e pedido no WhatsApp.
  */
 export function Agendamento() {
   const [params, setParams] = useSearchParams()
   const modeloUrl = acharModelo(params.get('modelo'))?.id ?? null
-  const material = lerParam<MaterialId>(params.get('material'), MATERIAIS, MATERIAL_PADRAO)
-  const comprimento = lerParam<ComprimentoId>(params.get('comprimento'), COMPRIMENTOS, COMPRIMENTO_PADRAO)
+  const modeloAtual = modeloUrl ? modeloPorId(modeloUrl) : null
+  const opcao = modeloAtual?.opcoes.find((o) => o.id === params.get('opcao'))?.id ?? (modeloAtual ? opcaoPadrao(modeloAtual).id : null)
+  const adicionais = (params.get('extras') ?? '').split(',').filter((id) => modeloAtual?.adicionais?.some((a) => a.id === id))
   const etapa = params.get('etapa') === 'horario' && modeloUrl ? 2 : 1
 
   const [aberto, setAberto] = useState<ModeloId | null>(modeloUrl)
@@ -100,15 +87,15 @@ export function Agendamento() {
         <EtapaTranca
           selecionado={modeloUrl}
           aberto={aberto}
-          material={material}
-          comprimento={comprimento}
+          opcao={opcao}
+          adicionais={adicionais}
           alternar={(id) => {
             if (aberto === id) {
               setAberto(null)
               return
             }
             setAberto(id)
-            escolher({ modelo: id, material: MATERIAL_PADRAO, comprimento: COMPRIMENTO_PADRAO })
+            escolher({ modelo: id, opcao: opcaoPadrao(modeloPorId(id)).id, extras: '' })
           }}
           escolher={(m) => escolher(m)}
           avancar={() => irParaEtapa(2)}
@@ -116,8 +103,8 @@ export function Agendamento() {
       ) : (
         <EtapaHorario
           modeloId={modeloUrl!}
-          material={material}
-          comprimento={comprimento}
+          opcao={opcao}
+          adicionais={adicionais}
           trocar={() => irParaEtapa(1)}
         />
       )}
@@ -134,15 +121,15 @@ export function Agendamento() {
 interface EtapaTrancaProps {
   selecionado: ModeloId | null
   aberto: ModeloId | null
-  material: MaterialId
-  comprimento: ComprimentoId
+  opcao: string | null
+  adicionais: readonly string[]
   alternar: (id: ModeloId) => void
   escolher: (mudancas: Record<string, string>) => void
   avancar: () => void
 }
 
-function EtapaTranca({ selecionado, aberto, material, comprimento, alternar, escolher, avancar }: EtapaTrancaProps) {
-  const orcamento = selecionado ? calcularOrcamento({ modeloId: selecionado, material, comprimento }) : null
+function EtapaTranca({ selecionado, aberto, opcao, adicionais, alternar, escolher, avancar }: EtapaTrancaProps) {
+  const orcamento = selecionado ? calcularOrcamento({ modeloId: selecionado, opcaoId: opcao, adicionais }) : null
 
   return (
     <section className={s.feche} aria-labelledby="feche-titulo">
@@ -156,7 +143,7 @@ function EtapaTranca({ selecionado, aberto, material, comprimento, alternar, esc
         <ul className={s.lista}>
           {MODELOS.map((m) => {
             const estaAberto = aberto === m.id
-            const preco = estaAberto && selecionado === m.id && orcamento ? `R$ ${orcamento.precoTotal}` : `R$ ${m.precoBase}+`
+            const preco = estaAberto && selecionado === m.id && orcamento ? `R$ ${orcamento.precoTotal}` : `R$ ${precoMinimo(m)}+`
             const painelId = `painel-${m.id}`
             return (
               <li key={m.id} className={s.item}>
@@ -182,49 +169,58 @@ function EtapaTranca({ selecionado, aberto, material, comprimento, alternar, esc
 
                 <div id={painelId} className={s.painel} hidden={!estaAberto}>
                   <div className={s.controle}>
-                    <p className={s.rotuloControle} id={`${painelId}-mat`}>
-                      Material
+                    <p className={s.rotuloControle} id={`${painelId}-op`}>
+                      {m.rotuloOpcoes}
                     </p>
-                    <div className={s.opcoes} role="group" aria-labelledby={`${painelId}-mat`}>
-                      {MATERIAIS.map((op) => (
+                    <div className={s.opcoes} role="group" aria-labelledby={`${painelId}-op`}>
+                      {m.opcoes.map((op) => (
                         <button
                           key={op.id}
                           type="button"
                           className={s.tile}
-                          aria-pressed={material === op.id}
-                          onClick={() => escolher({ modelo: m.id, material: op.id })}
+                          aria-pressed={opcao === op.id}
+                          onClick={() => escolher({ modelo: m.id, opcao: op.id })}
                         >
-                          <span className={s.icone}>
-                            <IconeMaterial id={op.id} />
-                          </span>
+                          {op.fimTrancaY != null && (
+                            <span className={s.icone}>
+                              <SilhuetaComprimento fimY={op.fimTrancaY} />
+                            </span>
+                          )}
                           <span className={s.opcaoNome}>{op.rotulo}</span>
-                          <span className={s.opcaoDelta}>{op.delta}</span>
+                          <span className={s.opcaoDelta}>R$ {op.preco}</span>
                         </button>
                       ))}
                     </div>
                   </div>
-                  <div className={s.controle}>
-                    <p className={s.rotuloControle} id={`${painelId}-comp`}>
-                      Comprimento
-                    </p>
-                    <div className={s.opcoes} role="group" aria-labelledby={`${painelId}-comp`}>
-                      {COMPRIMENTOS.map((c) => (
-                        <button
-                          key={c.id}
-                          type="button"
-                          className={s.tile}
-                          aria-pressed={comprimento === c.id}
-                          onClick={() => escolher({ modelo: m.id, comprimento: c.id })}
-                        >
-                          <span className={s.icone}>
-                            <SilhuetaComprimento fimY={c.fimTrancaY} />
-                          </span>
-                          <span className={s.opcaoNome}>{c.rotulo}</span>
-                          <span className={s.opcaoDelta}>{c.delta}</span>
-                        </button>
-                      ))}
+                  {m.adicionais && (
+                    <div className={s.controle}>
+                      <p className={s.rotuloControle} id={`${painelId}-extra`}>
+                        Adicional
+                      </p>
+                      <div className={s.opcoes} role="group" aria-labelledby={`${painelId}-extra`}>
+                        {m.adicionais.map((ad) => {
+                          const ligado = adicionais.includes(ad.id)
+                          return (
+                            <button
+                              key={ad.id}
+                              type="button"
+                              className={s.tile}
+                              aria-pressed={ligado}
+                              onClick={() =>
+                                escolher({
+                                  modelo: m.id,
+                                  extras: (ligado ? adicionais.filter((x) => x !== ad.id) : [...adicionais, ad.id]).join(','),
+                                })
+                              }
+                            >
+                              <span className={s.opcaoNome}>{ad.rotulo}</span>
+                              <span className={s.opcaoDelta}>+R$ {ad.preco}</span>
+                            </button>
+                          )
+                        })}
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               </li>
             )
@@ -242,7 +238,7 @@ function EtapaTranca({ selecionado, aberto, material, comprimento, alternar, esc
               </button>
             </>
           ) : (
-            <p className={s.dica}>Toque numa trança para ver material, comprimento e valor.</p>
+            <p className={s.dica}>Toque numa trança para ver as opções e o valor.</p>
           )}
         </div>
       </div>
@@ -264,18 +260,19 @@ const TEXTO_GUIA: Record<Guia, string> = {
 
 interface EtapaHorarioProps {
   modeloId: ModeloId
-  material: MaterialId
-  comprimento: ComprimentoId
+  opcao: string | null
+  adicionais: readonly string[]
   trocar: () => void
 }
 
-function EtapaHorario({ modeloId, material, comprimento, trocar }: EtapaHorarioProps) {
+function EtapaHorario({ modeloId, opcao, adicionais, trocar }: EtapaHorarioProps) {
   const [hoje] = useState(hojeIso)
   const meses = useMemo(() => mesesNavegaveis(hoje), [hoje])
   const [mesIdx, setMesIdx] = useState(0)
   const [dia, setDia] = useState<string | null>(null)
   const [hora, setHora] = useState<number | null>(null)
   const [nome, setNome] = useState('')
+  const [cores, setCores] = useState('')
   const [avisoLotado, setAvisoLotado] = useState<string | null>(null)
 
   const titulo = useRef<HTMLHeadingElement>(null)
@@ -286,7 +283,7 @@ function EtapaHorario({ modeloId, material, comprimento, trocar }: EtapaHorarioP
   useEffect(() => () => window.clearTimeout(timerAviso.current), [])
 
   const modelo = modeloPorId(modeloId)
-  const orcamento = calcularOrcamento({ modeloId, material, comprimento })
+  const orcamento = calcularOrcamento({ modeloId, opcaoId: opcao, adicionais })
   const duracao = orcamento.horasTotal
   const mes = meses[mesIdx]!
   const grade = montarGradeMes(mes.ano, mes.mes0, duracao, hoje)
@@ -331,7 +328,7 @@ function EtapaHorario({ modeloId, material, comprimento, trocar }: EtapaHorarioP
         campoNome.current?.focus({ preventScroll: true })
         return
       case 'enviar':
-        if (dia && hora != null) enviarPedido({ nome: nomeLimpo, orcamento, diaIso: dia, inicio: hora })
+        if (dia && hora != null) enviarPedido({ nome: nomeLimpo, cores: cores.trim(), orcamento, diaIso: dia, inicio: hora })
     }
   }
 
@@ -512,6 +509,20 @@ function EtapaHorario({ modeloId, material, comprimento, trocar }: EtapaHorarioP
           />
         </div>
 
+        <div className={s.campo}>
+          <label className={s.campoRotulo} htmlFor="cores-cliente">
+            Cores <span className={s.campoOpcional}>(opcional)</span>
+          </label>
+          <input
+            id="cores-cliente"
+            className={s.campoNome}
+            type="text"
+            placeholder="Ex.: preto com mechas vinho"
+            value={cores}
+            onChange={(e) => setCores(e.target.value)}
+          />
+        </div>
+
         <div className={s.final}>
           <button
             ref={botaoFinal}
@@ -522,7 +533,7 @@ function EtapaHorario({ modeloId, material, comprimento, trocar }: EtapaHorarioP
             {TEXTO_GUIA[guia]}
           </button>
           <p className={s.nota}>A Thamy confirma o horário com você no WhatsApp.</p>
-          <p className={s.provisorio}>Valores e agenda provisórios.</p>
+          <p className={s.provisorio}>Agenda e durações provisórias.</p>
         </div>
       </div>
     </section>

@@ -550,6 +550,11 @@
   font-weight: 700;
 }
 
+.campoOpcional {
+  font-weight: 500;
+  color: var(--tinta-2);
+}
+
 .campoNome {
   width: 100%;
   height: 48px;

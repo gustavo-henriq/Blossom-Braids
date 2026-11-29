@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { ArcoSelo } from '../../components/ArcoSelo'
 import { Estrela } from '../../components/Enfeites'
 import { Grao } from '../../components/Grao'
-import { MODELOS } from '../../data/modelos'
+import { MODELOS, precoMinimo } from '../../data/modelos'
 import s from './Lookbook.module.css'
 
 const TOTAL = MODELOS.length
@@ -85,8 +85,7 @@ export function Lookbook() {
         <div className={s.legenda} aria-live="polite">
           <p className={`${s.nome} fraunces`}>{modelo.nome}</p>
           <p className={s.meta}>
-            {modelo.faixa} · a partir de R$ {modelo.precoBase}
-            {modelo.unissex ? ' · unissex' : ''}
+            {modelo.faixa} · a partir de R$ {precoMinimo(modelo)}
           </p>
         </div>
 
@@ -98,7 +97,10 @@ export function Lookbook() {
               className={s.mini}
               aria-pressed={i === indice}
               aria-label={m.nome}
-              onClick={() => irPara(i, i > indice ? 1 : -1)}
+              onClick={(e) => {
+                e.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })
+                irPara(i, i > indice ? 1 : -1)
+              }}
             >
               <span className={s.miniMoldura}>
                 <img src={m.foto} alt="" loading="lazy" />

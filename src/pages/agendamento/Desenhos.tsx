@@ -1,39 +1,7 @@
-import type { MaterialId } from '../../data/modelos'
 import s from './Agendamento.module.css'
 
 const TINTA = '#2a160e'
 const TINTA_2 = '#5e3d2a'
-
-/** Ícone do material: mecha lisa de jumbo, mecha cacheada orgânica ou sacola (levo o meu). */
-export function IconeMaterial({ id }: { id: MaterialId }) {
-  if (id === 'proprio') {
-    return (
-      <svg width="30" height="32" viewBox="0 0 30 32" fill="none" aria-hidden="true">
-        <path d="M10 11 V8.5 a5 5 0 0 1 10 0 V11" stroke={TINTA} strokeWidth="1.8" strokeLinecap="round" />
-        <rect className={s.corpo} x="4.5" y="11" width="21" height="17.5" rx="3.5" stroke={TINTA} strokeWidth="1.8" />
-        <path d="M12 15.5 c2.2 2.6 -2.2 5 0 7.6 M15 15.5 v8 M18 15.5 c-2.2 2.6 2.2 5 0 7.6" stroke={TINTA_2} strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    )
-  }
-  const fios =
-    id === 'jumbo'
-      ? ['M9 10 V29', 'M12.5 10 V30', 'M16 10 V30.5', 'M19.5 10 V30', 'M23 10 V29']
-      : [
-          'M9 10 c3 2.4 -3 4.8 0 7.2 s-3 4.8 0 7.2 s-2 3 0 5',
-          'M14 10 c3 2.4 -3 4.8 0 7.2 s-3 4.8 0 7.2 s-2 3 0 5.6',
-          'M19 10 c3 2.4 -3 4.8 0 7.2 s-3 4.8 0 7.2 s-2 3 0 5.6',
-          'M24 10 c3 2.4 -3 4.8 0 7.2 s-3 4.8 0 7.2 s-2 3 0 5',
-        ]
-  return (
-    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-      {fios.map((d) => (
-        <path key={d} d={d} stroke={TINTA_2} strokeWidth="1.7" strokeLinecap="round" />
-      ))}
-      <path d="M16 2.5 V7" stroke={TINTA} strokeWidth="1.8" strokeLinecap="round" />
-      <rect x="6.5" y="6.5" width="19" height="4.5" rx="2.25" fill={TINTA} />
-    </svg>
-  )
-}
 
 /**
  * Silhueta de costas: cabeça de tranças e as tranças descendo até o ombro,
