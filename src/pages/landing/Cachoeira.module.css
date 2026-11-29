@@ -122,68 +122,8 @@
   }
 }
 
-/* Tranças ao vento: cada fatia gira a partir da nuca, com a ponta um pouco atrasada. */
-.tranca,
-.trancaPonta {
-  transform-box: view-box;
-  transform-origin: var(--pivo);
-}
-
-.tranca {
-  animation: vento 7s ease-in-out var(--atraso) infinite;
-}
-
-/* Caída nas costas → o vento levanta (passa um pouco do ponto) → fica uns 3s no ar,
-   balançando nas rajadas → desce de novo. */
-@keyframes vento {
-  0%,
-  5% {
-    transform: rotate(52deg);
-  }
-  28% {
-    transform: rotate(-5deg);
-  }
-  36% {
-    transform: rotate(2deg);
-  }
-  46% {
-    transform: rotate(-3deg);
-  }
-  56% {
-    transform: rotate(3deg);
-  }
-  66% {
-    transform: rotate(-2deg);
-  }
-  75% {
-    transform: rotate(1deg);
-  }
-  100% {
-    transform: rotate(52deg);
-  }
-}
-
-/* Tremor rápido nas pontas, como cabelo batendo ao vento. */
-.trancaPonta {
-  animation: tremular 0.62s ease-in-out var(--atraso) infinite alternate;
-}
-
-@keyframes tremular {
-  from {
-    transform: rotate(calc(var(--tremor) * -1deg));
-  }
-  to {
-    transform: rotate(calc(var(--tremor) * 1deg));
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .animacao {
     display: none;
-  }
-
-  .tranca,
-  .trancaPonta {
-    animation: none;
   }
 }
