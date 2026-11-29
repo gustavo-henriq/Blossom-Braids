@@ -67,14 +67,17 @@
   transform-origin: 50% 165%;
 }
 
-/* Troca da foto: a atual cai para o lado em arco e a nova entra pelo outro lado. */
+/* Troca da foto: a atual cai para o lado em arco e a nova entra pelo outro lado,
+   as duas no mesmo giro (mesma curva e duração, como uma roda). */
 .fotoSai {
   z-index: 1;
-  animation: fotoSair 0.6s cubic-bezier(0.55, 0, 0.45, 1) forwards;
+  will-change: transform;
+  animation: fotoSair 0.7s cubic-bezier(0.45, 0, 0.15, 1) forwards;
 }
 
 .fotoEntra {
-  animation: fotoEntrar 0.6s cubic-bezier(0.55, 0, 0.45, 1) both;
+  will-change: transform;
+  animation: fotoEntrar 0.7s cubic-bezier(0.45, 0, 0.15, 1) both;
 }
 
 @keyframes fotoSair {
@@ -97,6 +100,23 @@
 
 .legenda {
   margin-top: 30px;
+  animation: legendaEntrar 0.45s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes legendaEntrar {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fotoSai,
+  .fotoEntra,
+  .legenda {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
+  }
 }
 
 .nome {
