@@ -1,6 +1,7 @@
 import { Onda } from '../components/Onda'
 import { Cachoeira } from './landing/Cachoeira'
 import { Rodape } from '../components/Rodape'
+import { WhatsappFlutuante } from '../components/WhatsappFlutuante'
 import { Duvidas } from './landing/Duvidas'
 import { Feedback } from './landing/Feedback'
 import { Hero } from './landing/Hero'
@@ -21,6 +22,7 @@ export function Landing() {
       <Onda de="var(--papel)" para="var(--amarelo)" />
       <Duvidas />
       <Rodape />
+      <WhatsappFlutuante />
     </main>
   )
 }

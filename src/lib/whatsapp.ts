@@ -25,13 +25,15 @@ export function montarMensagem({ nome, cores, orcamento, diaIso, inicio }: Pedid
   ].join('\n')
 }
 
-/** Abre o WhatsApp da Thamy com a mensagem pronta. Sem número configurado, mostra a mensagem num alerta. */
+/** WhatsApp da Thamy: +55 81 99788-2472. `VITE_WHATSAPP_NUMBER` sobrescreve (ex.: testes). */
+const NUMERO_THAMY = '5581997882472'
+const numero = (import.meta.env.VITE_WHATSAPP_NUMBER || NUMERO_THAMY).replace(/\D/g, '')
+
+export function linkWhatsapp(mensagem: string): string {
+  return `https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`
+}
+
+/** Abre o WhatsApp da Thamy com a mensagem pronta. */
 export function enviarPedido(pedido: Pedido): void {
-  const mensagem = montarMensagem(pedido)
-  const numero = (import.meta.env.VITE_WHATSAPP_NUMBER ?? '').replace(/\D/g, '')
-  if (!numero) {
-    window.alert(mensagem)
-    return
-  }
-  window.open(`https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`, '_blank', 'noopener')
+  window.open(linkWhatsapp(montarMensagem(pedido)), '_blank', 'noopener')
 }

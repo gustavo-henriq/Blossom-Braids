@@ -29,14 +29,6 @@
   letter-spacing: -0.025em;
 }
 
-.indice {
-  flex-shrink: 0;
-  font-size: 13px;
-  font-weight: 700;
-  color: rgba(255, 247, 234, 0.75);
-  font-variant-numeric: tabular-nums;
-}
-
 /* Foto em arco com o arco-selo amarelo atrás (acabamento "média"). */
 .palco {
   position: relative;
@@ -64,31 +56,36 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform-origin: 50% 165%;
 }
 
-/* Troca da foto: a atual cai para o lado em arco e a nova entra pelo outro lado,
-   as duas no mesmo giro (mesma curva e duração, como uma roda). */
+/* Troca da foto: a nova "brota" por cima da atual num círculo que cresce a partir do canto
+   inferior do lado do toque, com um leve zoom. A borda em movimento é sempre uma curva,
+   nunca a ponta reta de um retângulo. A atual fica parada embaixo até a nova cobrir tudo. */
 .fotoSai {
-  z-index: 1;
-  will-change: transform;
-  animation: fotoSair 0.7s cubic-bezier(0.45, 0, 0.15, 1) forwards;
+  z-index: 0;
+  animation: fotoFicar 0.75s linear forwards;
 }
 
 .fotoEntra {
-  will-change: transform;
-  animation: fotoEntrar 0.7s cubic-bezier(0.45, 0, 0.15, 1) both;
+  z-index: 1;
+  will-change: clip-path, transform;
+  animation: fotoBrotar 0.75s cubic-bezier(0.5, 0, 0.2, 1) both;
 }
 
-@keyframes fotoSair {
+@keyframes fotoFicar {
   to {
-    transform: rotate(calc(var(--dir) * -34deg));
+    transform: scale(1.03);
   }
 }
 
-@keyframes fotoEntrar {
+@keyframes fotoBrotar {
   from {
-    transform: rotate(calc(var(--dir) * 34deg));
+    clip-path: circle(0% at calc(50% + var(--dir) * 50%) 100%);
+    transform: scale(1.06);
+  }
+  to {
+    clip-path: circle(150% at calc(50% + var(--dir) * 50%) 100%);
+    transform: none;
   }
 }
 

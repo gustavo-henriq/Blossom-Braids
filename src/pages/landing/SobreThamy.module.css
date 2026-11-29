@@ -28,6 +28,16 @@
   inset: -14px -14px -10px -14px;
 }
 
+.fotoReal {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 2px solid var(--tinta);
+  border-radius: 80px 80px 18px 18px;
+}
+
 .foto {
   position: relative;
   width: 100%;

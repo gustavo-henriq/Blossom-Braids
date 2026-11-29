@@ -135,7 +135,6 @@ function EtapaTranca({ selecionado, aberto, opcao, adicionais, alternar, escolhe
     <section className={s.feche} aria-labelledby="feche-titulo">
       <Grao opacidade={0.16} />
       <div className={s.camada}>
-        <p className={s.etapa}>Etapa 1 de 2</p>
         <h1 className={`${s.fecheTitulo} fraunces`} id="feche-titulo">
           Feche sua trança
         </h1>
@@ -336,7 +335,6 @@ function EtapaHorario({ modeloId, opcao, adicionais, trocar }: EtapaHorarioProps
     <section className={s.agenda} aria-labelledby="agenda-titulo">
       <Grao opacidade={0.14} />
       <div className={s.camada}>
-        <p className={`${s.etapa} ${s.etapaClara}`}>Etapa 2 de 2</p>
         <h1 ref={titulo} className={`${s.agendaTitulo} fraunces`} id="agenda-titulo">
           Escolha dia e horário
         </h1>

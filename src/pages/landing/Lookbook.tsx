@@ -7,7 +7,6 @@ import { MODELOS, precoMinimo } from '../../data/modelos'
 import s from './Lookbook.module.css'
 
 const TOTAL = MODELOS.length
-const doisDigitos = (n: number) => String(n).padStart(2, '0')
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>
 
@@ -33,7 +32,6 @@ export function Lookbook() {
   const girando = useRef(false)
   const fileira = useRef<HTMLDivElement>(null)
   const modelo = MODELOS[indice]!
-  const posicao = `${doisDigitos(indice + 1)}/${doisDigitos(TOTAL)}`
 
   // Depois que a página carrega, deixa todas as fotos prontas para as trocas.
   useEffect(() => {
@@ -73,9 +71,6 @@ export function Lookbook() {
           <h2 className={`${s.titulo} fraunces`} id="lookbook-titulo">
             Qual trança é a sua?
           </h2>
-          <span className={s.indice} aria-hidden="true">
-            {posicao}
-          </span>
         </header>
 
         <div className={s.palco}>

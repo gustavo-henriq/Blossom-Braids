@@ -1,15 +1,15 @@
-import fotoCachoeira from '../../assets/feedback-foto-cachoeira.webp'
-import fotoDetalhes from '../../assets/feedback-foto-detalhes.webp'
-import fotoKnotless from '../../assets/feedback-foto-knotless.webp'
+import fotoBox from '../../assets/feedback-trabalho-box.webp'
+import fotoFulani from '../../assets/feedback-trabalho-fulani.webp'
+import fotoNago from '../../assets/feedback-trabalho-nago.webp'
 import margarida from '../../assets/feedback-detalhe-margarida.svg'
 import { Estrela } from '../../components/Enfeites'
 import { Grao } from '../../components/Grao'
 import s from './Feedback.module.css'
 
 const FOTOS = [
-  { src: fotoCachoeira, alt: 'Três amigas de tranças brincando na água de uma cachoeira' },
-  { src: fotoDetalhes, alt: 'Maracujá, mel e búzios sobre fundo claro' },
-  { src: fotoKnotless, alt: 'Mulher sorrindo de lado com knotless longas e búzios' },
+  { src: fotoBox, alt: 'Cliente sorrindo com box braids vinho e preto, feitas pela Thamy' },
+  { src: fotoFulani, alt: 'Cliente sentada com fulani braids e cachos longos, feitas pela Thamy' },
+  { src: fotoNago, alt: 'Nagô masculina com desenho ondulado, feita pela Thamy' },
 ]
 
 export function Feedback() {
@@ -41,7 +41,7 @@ export function Feedback() {
           <blockquote className={s.citacao}>
             Entrei na água na mesma semana e as knotless continuaram intactas. Mão leve demais e acabamento impecável!
           </blockquote>
-          <figcaption className={s.assinatura}>Camila R. · Knotless com Búzios · Olinda</figcaption>
+          <figcaption className={s.assinatura}>Camila R. · Knotless · Olinda</figcaption>
         </figure>
       </div>
     </section>
